@@ -33,6 +33,8 @@ except ImportError:
 
 DEFAULT_DIRS = [
     "extractor-out",
+    "/mnt/c/Program Files (x86)/Steam/steamapps/common/Slay the Spire 2/extractor-out",
+    r"C:\Program Files (x86)\Steam\steamapps\common\Slay the Spire 2\extractor-out",
 ]
 
 CONTENT_TYPES = {
