@@ -17,10 +17,11 @@ public static class TreasureChestRenders {
             string name = $"backgrounds/treasure_chest_act{act.FilePathIdentifier}";
             Submit(batch, config, act, name, open: false);
             Submit(batch, config, act, $"{name}_open", open: true);
+            Submit(batch, config, act, $"{name}_looted", open: true, faded: true);
         }
     }
 
-    private static void Submit(ExtractBatch batch, ExtractConfig config, ActModel act, string path, bool open) {
+    private static void Submit(ExtractBatch batch, ExtractConfig config, ActModel act, string path, bool open, bool faded = false) {
         bool ready = false;
         batch.Submit(new(Canvas, path, onStart: drawer => {
             Node2D chest = StealChestVisual()
@@ -42,6 +43,14 @@ public static class TreasureChestRenders {
                     entry?.SetMixDuration(0f);
                     if (open && entry != null)
                         entry.SetTrackTime(entry.GetAnimationDuration());
+                }
+                if (faded && sprite.HasAnimation("shine_fade")) {
+                    state.SetAnimation("shine_fade", loop: false, 1);
+                    using MegaTrackEntry fade = state.GetCurrent(1);
+                    if (fade != null) {
+                        fade.SetMixDuration(0f);
+                        fade.SetTrackTime(fade.GetAnimationDuration());
+                    }
                 }
                 state.Apply(skeleton);
                 Rect2 rect = skeleton.GetBounds().Grow(64f);
