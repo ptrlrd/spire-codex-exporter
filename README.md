@@ -33,10 +33,12 @@ What it extracts, per checkbox on the in-game screen:
   rendered in-engine at 1920x1080. Layered rooms are assembled through the game's
   `NCombatBackground` path rather than exported as disconnected textures. Output uses
   flat names under `backgrounds/`.
-- **Misc**: odds and ends that fit no other category. Currently the treasure room
-  chest, once per act in three states: closed, open, and looted (open with the glow
-  faded out, the post-pick look): `misc/treasure_chest_act1.png`, `_open.png`,
-  `_looted.png`, ...
+- **Misc**: odds and ends that fit no other category. The treasure room chest, once
+  per act in three states: closed, open, and looted (open with the glow faded out,
+  the post-pick look): `misc/treasure_chest_act1.png`, `_open.png`, `_looted.png`.
+  Plus the Sovereign Blade summon at three damage stages, staged the way the game's
+  own forge logic does it: `misc/sovereign_blade.png` (fresh), `_big.png` (60+
+  damage hilt), `_max.png` (200 damage).
 - **Mock/debug stuff** (off by default): the game's joke placeholder beta art (the
   identical stand-in images reused across many cards/relics) and debug monsters
   (Big Dummy, the MOCK_* family). Excluded from exports unless ticked; placeholder
@@ -102,7 +104,8 @@ extractor-out/
 ├── characters-skins/  monsters-skins/   flat id_skin.png files
 ├── backgrounds/                     one flat folder: char_select_<id>,
 │                                    <room>, main_menu_bg
-├── misc/                            treasure_chest_act<n>(_open|_looted)
+├── misc/                            treasure_chest_act<n>(_open|_looted),
+│                                    sovereign_blade(_big|_max)
 ├── animations/<kind>/<id>/(<skin>/)<anim>/NNN.png  + manifest.json per creature
 ├── animations/cards/(<lang>/)<name>/NNN.png   full ancient-card renders, one per
 │                                    banner-flame frame (10fps loop, see manifest.json),

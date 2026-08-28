@@ -62,7 +62,10 @@ public class ExtractBatch {
         if (config.Potions) PotionRenders.Enqueue(this);
         if (config.Powers) PowerRenders.Enqueue(this, config.Mock);
         if (config.Backgrounds) BackgroundRenders.Enqueue(this);
-        if (config.Misc) TreasureChestRenders.Enqueue(this, config);
+        if (config.Misc) {
+            TreasureChestRenders.Enqueue(this, config);
+            SovereignBladeRenders.Enqueue(this, config);
+        }
 
         if (config.TexDump) AddPhase(() => TextureDump.Run(this));
         BetaManifest.Write();
