@@ -1,0 +1,12 @@
+{
+  "id": "SpireExtractor",
+  "name": "Spire Codex Exporter",
+  "author": "ptrlrd",
+  "description": "Exports all game images and renders (cards, creatures, relics, potions, backgrounds, full texture dump) to disk, to feed spire-codex.com.",
+  "version": "v1.2.0",
+  "min_game_version": "v0.111.0",
+  "has_pck": false,
+  "has_dll": true,
+  "dependencies": [],
+  "affects_gameplay": false
+}

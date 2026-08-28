@@ -1,0 +1,113 @@
+using Godot;
+using MegaCrit.Sts2.Core.Entities.Cards;
+using MegaCrit.Sts2.Core.Localization;
+using MegaCrit.Sts2.Core.Logging;
+using MegaCrit.Sts2.Core.Models;
+using MegaCrit.Sts2.Core.Models.Cards;
+using MegaCrit.Sts2.Core.Nodes.Cards;
+using FileAccess = Godot.FileAccess;
+
+namespace SpireExtractor.Extract;
+
+public static class CardRenders {
+    private static readonly Vector2I ImgSize = new(734, 916);
+
+    public static void Enqueue(ExtractBatch batch, ExtractConfig config) {
+        if (config.Cards)
+            EnqueueSet(batch, "cards", config.BetaCardArt, recordManifest: true);
+        if (config.Languages is not { Length: > 0 })
+            return;
+        string original = LocManager.Instance.Language;
+        foreach (string language in config.Languages) {
+            string lang = language;
+            batch.AddPhase(() => {
+                Log.Info($"[SpireExtractor] switching language to {lang} for card renders");
+                LocManager.Instance.SetLanguage(lang);
+                EnqueueSet(batch, $"cards/{lang}", betaArt: false, recordManifest: false);
+
+                if (config.Enchantments || config.Afflictions)
+                    AttachmentRenders.EnqueueCards(batch, lang, config.Enchantments, config.Afflictions);
+            });
+        }
+        batch.AddPhase(() => LocManager.Instance.SetLanguage(original));
+    }
+
+    public static IEnumerable<(CardModel Canonical, int Upgrades, string Name)> LibraryCardStates() {
+        foreach (CardModel canonical in ModelDb.AllCards.Where(m => m.ShouldShowInCardLibrary)) {
+            for (int upgrades = 0; upgrades <= Mathf.Max(0, canonical.MaxUpgradeLevel); upgrades++) {
+                string baseName = canonical.Id.Entry.ToLowerInvariant();
+                string name = upgrades == 0 ? baseName : upgrades == 1 ? $"{baseName}_plus" : $"{baseName}_plus{upgrades}";
+                yield return (canonical, upgrades, name);
+            }
+        }
+    }
+
+    private static void EnqueueSet(ExtractBatch batch, string dir, bool betaArt, bool recordManifest) {
+        PackedScene cardScene = GD.Load<PackedScene>(NCard._scenePath);
+        int flameFrames = FlameFrameCount(cardScene);
+        List<(string, string)> betaArts = [];
+        foreach (var (canonical, upgrades, name) in LibraryCardStates()) {
+            if (recordManifest && upgrades == 0 && canonical.HasBetaPortrait) {
+                BetaManifest.Card(canonical.Id.Entry);
+                betaArts.Add((canonical.Id.Entry, canonical.BetaPortraitPngPath));
+            }
+            CardModel model = canonical.ToMutable();
+            for (int i = 0; i < upgrades; i++)
+                model.UpgradeInternal();
+            batch.Submit(Request(cardScene, model, $"{dir}/{name}", false));
+            if (betaArt && model.HasBetaPortrait)
+                batch.Submit(Request(cardScene, model, $"cards/beta/{name}", true));
+
+            if (canonical.Rarity == CardRarity.Ancient)
+                for (int f = 0; f < flameFrames; f++)
+                    batch.Submit(Request(cardScene, model, $"animations/{dir}/{name}/{f:D3}", false, flameFrame: f));
+        }
+        if (recordManifest) {
+            WriteFlameManifest(flameFrames);
+
+            foreach (string id in BetaManifest.FindPlaceholders(betaArts))
+                BetaManifest.CardPlaceholder(id);
+        }
+    }
+
+    private static ViewportManager.DrawRequest Request(PackedScene scene, CardModel model, string path, bool betaArt, int flameFrame = 0) =>
+        new(ImgSize, path, onStart: drawer => {
+            NCard card = scene.Instantiate<NCard>();
+            drawer.AddChild(card);
+            card.Scale = Vector2.One * 2f;
+            card.Modulate = Colors.White;
+            card.Position = (Vector2)ImgSize / 2f;
+            card.Model = model;
+            card.UpdateVisuals(PileType.None, CardPreviewMode.Normal);
+            if (betaArt)
+                card.GetNode<TextureRect>(model.Rarity == CardRarity.Ancient ? "%AncientPortrait" : "%Portrait").Texture =
+                    ResourceLoader.Load<Texture2D>(model.BetaPortraitPath, null, ResourceLoader.CacheMode.Reuse);
+            FreezeFlame(card, flameFrame);
+        });
+
+    public static void FreezeFlame(NCard card, int frame) {
+        if (card._ancientBanner?.GetNodeOrNull<AnimatedSprite2D>("Fire") is not { } fire)
+            return;
+        fire.Stop();
+        int count = fire.SpriteFrames?.GetFrameCount("default") ?? 0;
+        if (count > 0)
+            fire.Frame = frame % count;
+        fire.FrameProgress = 0;
+    }
+
+    private static int FlameFrameCount(PackedScene cardScene) {
+        NCard probe = cardScene.Instantiate<NCard>();
+        int count = probe.GetNodeOrNull<AnimatedSprite2D>("CardContainer/AncientBanner/Fire")
+            ?.SpriteFrames?.GetFrameCount("default") ?? 10;
+        probe.QueueFree();
+        return count > 0 ? count : 10;
+    }
+
+    private static void WriteFlameManifest(int frames) {
+        string dir = ExtractBatch.BaseDir.PathJoin("animations/cards");
+        DirAccess.MakeDirRecursiveAbsolute(dir);
+        var file = FileAccess.Open(dir.PathJoin("manifest.json"), FileAccess.ModeFlags.Write);
+        file.StoreString($"{{ \"fps\": 10, \"frames\": {frames}, \"loop\": true }}\n");
+        file.Close();
+    }
+}

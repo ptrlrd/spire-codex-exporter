@@ -1,0 +1,14 @@
+; Godot project file. This mod ships no .pck (has_pck: false in the manifest); this file
+; only anchors the Godot.NET.Sdk build (the source generators want a project root).
+; No scenes, no assets.
+
+config_version=5
+
+[application]
+
+config/name="SpireExtractor"
+config/features=PackedStringArray("4.5", "C#")
+
+[dotnet]
+
+project/assembly_name="SpireExtractor"

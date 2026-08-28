@@ -1,0 +1,24 @@
+namespace SpireExtractor.Extract;
+
+public struct ExtractConfig {
+    public bool Cards;
+    public bool BetaCardArt;
+
+    public string[] Languages;
+
+    public bool Enchantments;
+    public bool Afflictions;
+
+    public bool CardFrames;
+    public bool Creatures;
+    public bool SkinVariants;
+
+    public bool FormVfx;
+    public bool Animations;
+
+    public bool GlowAlpha;
+    public bool Relics;
+    public bool Potions;
+    public bool Backgrounds;
+    public bool TexDump;
+}
