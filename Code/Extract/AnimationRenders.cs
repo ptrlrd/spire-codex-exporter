@@ -9,9 +9,13 @@ public static class AnimationRenders {
     private const float Fps = 20f;
     private const int MaxFramesPerAnim = 240;
 
+    public static bool PassesFilter(ExtractConfig config, string id) =>
+        config.AnimationsFilter is not { Length: > 0 } || config.AnimationsFilter.Any(id.Contains);
+
     public static void EnqueueFor(ExtractBatch batch, ExtractConfig config, MonsterModel monster, CharacterModel character, NCreatureVisuals visuals) {
         string kind = monster != null ? "monsters" : "characters";
         string id = (monster != null ? monster.Id : character.Id).Entry.ToLowerInvariant();
+        if (!PassesFilter(config, id)) return;
         string baseDir = $"animations/{kind}/{id}";
 
         var animState = visuals.SpineBody.GetAnimationState();

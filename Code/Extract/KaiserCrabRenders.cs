@@ -21,7 +21,8 @@ public static class KaiserCrabRenders {
 
             parts.Crab.RunWhenSpineReady(parts.Sprite, state => {
                 state.SetTimeScale(0f);
-                if (config.Animations) EnqueueAnimations(batch, config, parts.Sprite, state);
+                if (config.Animations && AnimationRenders.PassesFilter(config, "kaiser_crab"))
+                    EnqueueAnimations(batch, config, parts.Sprite, state);
                 SetIdles(state);
                 Place(parts);
                 ready = true;

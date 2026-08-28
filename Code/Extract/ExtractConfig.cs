@@ -15,6 +15,7 @@ public struct ExtractConfig {
 
     public bool FormVfx;
     public bool Animations;
+    public string[] AnimationsFilter;
 
     public bool GlowAlpha;
     public bool Relics;

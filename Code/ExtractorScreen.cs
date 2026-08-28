@@ -331,6 +331,9 @@ public partial class ExtractorScreen : Control {
             SkinVariants = skinVariants.ButtonPressed,
             FormVfx = formVfx.ButtonPressed,
             Animations = animations.ButtonPressed,
+            AnimationsFilter = OutputConfig.LoadSettings().TryGetValue("animationsFilter", out string filter)
+                ? filter.ToLowerInvariant().Split(',', System.StringSplitOptions.RemoveEmptyEntries | System.StringSplitOptions.TrimEntries)
+                : [],
             GlowAlpha = glowAlpha.ButtonPressed,
             Relics = relics.ButtonPressed,
             Potions = potions.ButtonPressed,
@@ -408,7 +411,7 @@ public partial class ExtractorScreen : Control {
     }
 
     private void PersistSettings() {
-        var map = new System.Collections.Generic.Dictionary<string, string>();
+        var map = OutputConfig.LoadSettings();
         foreach (var (key, box) in SettingBoxes())
             map[key] = box.ButtonPressed ? "1" : "0";
         map["languages"] = langPicker.Selected switch {

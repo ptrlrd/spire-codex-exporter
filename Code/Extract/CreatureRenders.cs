@@ -74,7 +74,7 @@ public static class CreatureRenders {
 
                 if (skinOverride == null && measuredRect == null && discover && poseOverride == null && animNames.Contains("low_health_loop")) {
                     Submit(batch, config, monster, character, $"{path}_low_health", poseOverride: "low_health_loop", discover: false);
-                    if (!config.Animations)
+                    if (!config.Animations || !AnimationRenders.PassesFilter(config, (monster != null ? monster.Id : character.Id).Entry.ToLowerInvariant()))
                         AnimationRenders.EnqueueLowHealthOnly(batch, config, monster, character, visuals);
                 }
                 string idle = poseOverride != null && animNames.Contains(poseOverride) ? poseOverride
