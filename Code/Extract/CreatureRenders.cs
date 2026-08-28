@@ -23,6 +23,12 @@ public static class CreatureRenders {
                 Submit(batch, config, monster, null, "monsters/tough_egg_hatchling", poseOverride: "idle_loop", discover: false);
                 continue;
             }
+            if (monster is TestSubject) {
+                Submit(batch, config, monster, null, "monsters/test_subject", poseOverride: "idle_loop1");
+                Submit(batch, config, monster, null, "monsters/test_subject_phase2", poseOverride: "idle_loop2", discover: false);
+                Submit(batch, config, monster, null, "monsters/test_subject_phase3", poseOverride: "idle_loop3", discover: false);
+                continue;
+            }
 
             Submit(batch, config, monster, null, $"monsters/{monster.Id.Entry.ToLowerInvariant()}");
         }
