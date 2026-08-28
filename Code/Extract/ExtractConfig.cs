@@ -22,5 +22,6 @@ public struct ExtractConfig {
     public bool Potions;
     public bool Backgrounds;
     public bool Misc;
+    public bool Mock;
     public bool TexDump;
 }

@@ -58,7 +58,7 @@ public class ExtractBatch {
         if (config.CardFrames) CardFrameRenders.Enqueue(this);
         if (config.Creatures) CreatureRenders.Enqueue(this, config);
         if (config.FormVfx) FormVfxRenders.Enqueue(this, config);
-        if (config.Relics) RelicRenders.Enqueue(this);
+        if (config.Relics) RelicRenders.Enqueue(this, config.Mock);
         if (config.Potions) PotionRenders.Enqueue(this);
         if (config.Backgrounds) BackgroundRenders.Enqueue(this);
         if (config.Misc) TreasureChestRenders.Enqueue(this, config);

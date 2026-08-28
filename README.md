@@ -33,6 +33,10 @@ What it extracts, per checkbox on the in-game screen:
   chest, once per act in three states: closed, open, and looted (open with the glow
   faded out, the post-pick look): `misc/treasure_chest_act1.png`, `_open.png`,
   `_looted.png`, ...
+- **Mock/debug stuff** (off by default): the game's joke placeholder beta art (the
+  identical stand-in images reused across many cards/relics) and debug monsters
+  (Big Dummy, the MOCK_* family). Excluded from exports unless ticked; placeholder
+  art is always flagged in `beta-art-manifest.json` either way.
 - **Full texture dump**: every standalone texture under `res://` plus every sprite
   unpacked from the texture atlases. Slow, off by default. This covers everything else:
   maps, icons, UI, powers, orbs, event art, compendium art. Output is a tidy `assets/`

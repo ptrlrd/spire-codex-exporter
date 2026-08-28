@@ -13,6 +13,9 @@ public static class CreatureRenders {
         foreach (CharacterModel character in ModelDb.AllCharacters)
             Submit(batch, config, null, (CharacterModel)character.MutableClone(), $"characters/{character.Id.Entry.ToLowerInvariant()}");
         foreach (MonsterModel monster in AllMonsterModels().OrderBy(m => m.Id.Entry)) {
+            if (!config.Mock && (monster is BigDummy or DeprecatedMonster
+                    || monster.GetType().Namespace?.EndsWith(".Mocks") == true))
+                continue;
             if (monster is Crusher) KaiserCrabRenders.Enqueue(batch, config);
             if (monster is PhantasmalGardener or Crusher or Rocket) continue;
 

@@ -8,20 +8,24 @@ public static class RelicRenders {
     private static readonly Vector2I ImgSize = new(200, 200);
     private static TextureRect templateRect;
 
-    public static void Enqueue(ExtractBatch batch) {
+    public static void Enqueue(ExtractBatch batch, bool mock) {
         List<(string, string)> betaArts = [];
+        foreach (RelicModel relic in ModelDb.AllRelics)
+            if (ResourceLoader.Exists(relic.BigBetaIconPath))
+                betaArts.Add((relic.Id.Entry, relic.BigBetaIconPath));
+        HashSet<string> placeholders = [];
+        foreach (string id in BetaManifest.FindPlaceholders(betaArts)) {
+            BetaManifest.RelicPlaceholder(id);
+            placeholders.Add(id);
+        }
         foreach (RelicModel relic in ModelDb.AllRelics) {
             bool hasOfficial = ResourceLoader.Exists(relic.BigIconPath);
             bool hasBeta = ResourceLoader.Exists(relic.BigBetaIconPath);
             BetaManifest.Relic(relic.Id.Entry, hasOfficial, hasBeta);
-            if (hasBeta) betaArts.Add((relic.Id.Entry, relic.BigBetaIconPath));
             Submit(batch, relic, $"relics/{relic.Id.Entry.ToLowerInvariant()}", null);
-            if (hasOfficial && hasBeta)
+            if (hasOfficial && hasBeta && (mock || !placeholders.Contains(relic.Id.Entry)))
                 Submit(batch, relic, $"relics/beta/{relic.Id.Entry.ToLowerInvariant()}", relic.BigBetaIconPath);
         }
-
-        foreach (string id in BetaManifest.FindPlaceholders(betaArts))
-            BetaManifest.RelicPlaceholder(id);
     }
 
     private static void Submit(ExtractBatch batch, RelicModel relic, string path, string texturePathOverride) {

@@ -14,7 +14,7 @@ public static class CardRenders {
 
     public static void Enqueue(ExtractBatch batch, ExtractConfig config) {
         if (config.Cards)
-            EnqueueSet(batch, "cards", config.BetaCardArt, recordManifest: true);
+            EnqueueSet(batch, "cards", config.BetaCardArt, recordManifest: true, config.Mock);
         if (config.Languages is not { Length: > 0 })
             return;
         string original = LocManager.Instance.Language;
@@ -23,7 +23,7 @@ public static class CardRenders {
             batch.AddPhase(() => {
                 Log.Info($"[SpireExtractor] switching language to {lang} for card renders");
                 LocManager.Instance.SetLanguage(lang);
-                EnqueueSet(batch, $"cards/{lang}", betaArt: false, recordManifest: false);
+                EnqueueSet(batch, $"cards/{lang}", betaArt: false, recordManifest: false, mockArt: true);
 
                 if (config.Enchantments || config.Afflictions)
                     AttachmentRenders.EnqueueCards(batch, lang, config.Enchantments, config.Afflictions);
@@ -42,31 +42,34 @@ public static class CardRenders {
         }
     }
 
-    private static void EnqueueSet(ExtractBatch batch, string dir, bool betaArt, bool recordManifest) {
+    private static void EnqueueSet(ExtractBatch batch, string dir, bool betaArt, bool recordManifest, bool mockArt) {
         PackedScene cardScene = GD.Load<PackedScene>(NCard._scenePath);
         int flameFrames = FlameFrameCount(cardScene);
-        List<(string, string)> betaArts = [];
-        foreach (var (canonical, upgrades, name) in LibraryCardStates()) {
-            if (recordManifest && upgrades == 0 && canonical.HasBetaPortrait) {
-                BetaManifest.Card(canonical.Id.Entry);
-                betaArts.Add((canonical.Id.Entry, canonical.BetaPortraitPngPath));
+        HashSet<string> placeholders = [];
+        if (recordManifest) {
+            WriteFlameManifest(flameFrames);
+            List<(string, string)> betaArts = [];
+            foreach (CardModel canonical in ModelDb.AllCards.Where(m => m.ShouldShowInCardLibrary))
+                if (canonical.HasBetaPortrait) {
+                    BetaManifest.Card(canonical.Id.Entry);
+                    betaArts.Add((canonical.Id.Entry, canonical.BetaPortraitPngPath));
+                }
+            foreach (string id in BetaManifest.FindPlaceholders(betaArts)) {
+                BetaManifest.CardPlaceholder(id);
+                placeholders.Add(id);
             }
+        }
+        foreach (var (canonical, upgrades, name) in LibraryCardStates()) {
             CardModel model = canonical.ToMutable();
             for (int i = 0; i < upgrades; i++)
                 model.UpgradeInternal();
             batch.Submit(Request(cardScene, model, $"{dir}/{name}", false));
-            if (betaArt && model.HasBetaPortrait)
+            if (betaArt && model.HasBetaPortrait && (mockArt || !placeholders.Contains(canonical.Id.Entry)))
                 batch.Submit(Request(cardScene, model, $"cards/beta/{name}", true));
 
             if (canonical.Rarity == CardRarity.Ancient)
                 for (int f = 0; f < flameFrames; f++)
                     batch.Submit(Request(cardScene, model, $"animations/{dir}/{name}/{f:D3}", false, flameFrame: f));
-        }
-        if (recordManifest) {
-            WriteFlameManifest(flameFrames);
-
-            foreach (string id in BetaManifest.FindPlaceholders(betaArts))
-                BetaManifest.CardPlaceholder(id);
         }
     }
 
