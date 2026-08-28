@@ -63,7 +63,7 @@ public static class TreasureChestRenders {
                 }
                 ready = true;
             });
-        }, waitExtraFrames: 1, alphaRecover: config.GlowAlpha, ready: () => ready), trim: true);
+        }, waitExtraFrames: 1, alphaRecover: true, ready: () => ready), trim: true);
     }
 
     private static Node2D StealChestVisual() {

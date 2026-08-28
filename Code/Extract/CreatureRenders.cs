@@ -105,7 +105,7 @@ public static class CreatureRenders {
             visuals.Position = origin;
             visuals.Show();
             visuals.Modulate = Colors.White;
-        }, waitExtraFrames: 1, alphaRecover: config.GlowAlpha), trim: true);
+        }, waitExtraFrames: 1, alphaRecover: true), trim: true);
     }
 
     private static void MaybeResubmit(ExtractBatch batch, ExtractConfig config, MonsterModel monster, CharacterModel character, string path, string skinOverride, string poseOverride, Vector2 origin, Vector2I canvas, Rect2 contentRect) {

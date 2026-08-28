@@ -2,8 +2,6 @@ using Godot;
 using MegaCrit.Sts2.Core.Bindings.MegaSpine;
 using MegaCrit.Sts2.Core.Helpers;
 using MegaCrit.Sts2.Core.Logging;
-using MegaCrit.Sts2.Core.Models;
-using MegaCrit.Sts2.Core.Models.Encounters;
 
 namespace SpireExtractor.Extract;
 
@@ -27,7 +25,7 @@ public static class KaiserCrabRenders {
                 Place(parts);
                 ready = true;
             });
-        }, waitExtraFrames: 1, alphaRecover: config.GlowAlpha, ready: () => ready), trim: true);
+        }, waitExtraFrames: 1, alphaRecover: true, ready: () => ready), trim: true);
     }
 
     private sealed record CrabParts(Node2D Crab, Node2D Visuals, MegaSprite Sprite);
@@ -35,19 +33,16 @@ public static class KaiserCrabRenders {
     private static CrabParts AddCrab(Node drawer) {
         Node2D crab, visuals;
         try {
-            var encounter = (EncounterModel)ModelDb.Get(typeof(KaiserCrabBoss));
-            Control scene = encounter.CreateScene();
-            crab = scene.GetNodeOrNull<Node2D>("%KaiserCrab");
-            visuals = crab?.GetNodeOrNull<Node2D>("%Visuals");
+            crab = GD.Load<PackedScene>(SceneHelper.GetScenePath("creature_visuals/kaiser_crab_boss_setup"))
+                .Instantiate<Node2D>(PackedScene.GenEditState.Disabled);
+            visuals = crab.GetNodeOrNull<Node2D>("%Visuals") ?? crab.GetNodeOrNull<Node2D>("Visuals");
             if (visuals == null) {
-                Log.Info("[SpireExtractor] kaiser crab: %KaiserCrab/%Visuals not found in the encounter scene; skipping");
-                scene.Free();
+                Log.Info("[SpireExtractor] kaiser crab: Visuals not found in kaiser_crab_boss_setup; skipping");
+                crab.Free();
                 return null;
             }
-            crab.GetParent().RemoveChild(crab);
-            scene.Free();
         } catch (Exception e) {
-            Log.Info($"[SpireExtractor] kaiser crab: encounter scene unavailable ({e.Message}); skipping");
+            Log.Info($"[SpireExtractor] kaiser crab: rig scene unavailable ({e.Message}); skipping");
             return null;
         }
         drawer.AddChild(crab);

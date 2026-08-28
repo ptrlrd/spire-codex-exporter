@@ -18,7 +18,7 @@ public partial class ExtractorScreen : Control {
     private CheckBox skinVariants = new() { Text = "+ skin variants (Byrdpip colors, phobia alts...)", ButtonPressed = true };
     private CheckBox formVfx = new() { Text = "+ character form VFX (demon/echo/serpent/void/reaper)", ButtonPressed = true };
     private CheckBox animations = new() { Text = "+ animation frames (per-frame PNGs, huge)", ButtonPressed = false };
-    private CheckBox glowAlpha = new() { Text = "+ correct glows/transparency (torch, cubex; slower, flickers)", ButtonPressed = false };
+    private CheckBox glowAlpha = new() { Text = "+ correct glows/transparency in animation frames (slower)", ButtonPressed = false };
     private CheckBox relics = new() { Text = "Relics", ButtonPressed = true };
     private CheckBox potions = new() { Text = "Potions", ButtonPressed = true };
     private CheckBox backgrounds = new() { Text = "Backgrounds (composited scenes, e.g. char select)", ButtonPressed = true };
