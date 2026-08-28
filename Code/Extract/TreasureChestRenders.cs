@@ -9,12 +9,14 @@ public static class TreasureChestRenders {
     private static readonly Vector2I Canvas = new(2048, 2048);
 
     public static void Enqueue(ExtractBatch batch, ExtractConfig config) {
+        HashSet<string> seenRigs = [];
         foreach (ActModel act in ModelDb.AllAbstractModelSubtypes
                      .Where(static t => t.IsSubclassOf(typeof(ActModel)) && !t.IsAbstract)
                      .Select(static t => (ActModel)ModelDb.Get(t))
-                     .OrderBy(a => a.FilePathIdentifier)) {
-            if (!ResourceLoader.Exists(act.ChestSpineResourcePath)) continue;
-            string name = $"misc/treasure_chest_act{act.FilePathIdentifier}";
+                     .OrderBy(a => a.ChestSpineSkinNameNormal)) {
+            if (!ResourceLoader.Exists(act.ChestSpineResourcePath) || !seenRigs.Add(act.ChestSpineResourcePath))
+                continue;
+            string name = $"misc/treasure_chest_{CreatureRenders.Sanitize(act.ChestSpineSkinNameNormal)}";
             Submit(batch, config, act, name, open: false);
             Submit(batch, config, act, $"{name}_open", open: true);
             Submit(batch, config, act, $"{name}_looted", open: true, faded: true);

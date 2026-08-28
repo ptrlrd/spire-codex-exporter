@@ -34,8 +34,10 @@ What it extracts, per checkbox on the in-game screen:
   `NCombatBackground` path rather than exported as disconnected textures. Output uses
   flat names under `backgrounds/`.
 - **Misc**: odds and ends that fit no other category. The treasure room chest, once
-  per act in three states: closed, open, and looted (open with the glow faded out,
-  the post-pick look): `misc/treasure_chest_act1.png`, `_open.png`, `_looted.png`.
+  per distinct chest rig in three states: closed, open, and looted (open with the
+  glow faded out, the post-pick look): `misc/treasure_chest_act1.png`, `_open.png`,
+  `_looted.png`. (The game has three chest rigs for its four acts; Underdocks
+  currently reuses act 1's chest.)
   Plus the Sovereign Blade summon at three damage stages, staged the way the game's
   own forge logic does it: `misc/sovereign_blade.png` (fresh), `_big.png` (60+
   damage hilt), `_max.png` (200 damage), and matching `sovereign_blade_sword*`
