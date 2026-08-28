@@ -60,10 +60,8 @@ public class ExtractBatch {
         if (config.FormVfx) FormVfxRenders.Enqueue(this, config);
         if (config.Relics) RelicRenders.Enqueue(this);
         if (config.Potions) PotionRenders.Enqueue(this);
-        if (config.Backgrounds) {
-            BackgroundRenders.Enqueue(this);
-            TreasureChestRenders.Enqueue(this, config);
-        }
+        if (config.Backgrounds) BackgroundRenders.Enqueue(this);
+        if (config.Misc) TreasureChestRenders.Enqueue(this, config);
 
         if (config.TexDump) AddPhase(() => TextureDump.Run(this));
         BetaManifest.Write();

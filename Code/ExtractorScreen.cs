@@ -22,6 +22,7 @@ public partial class ExtractorScreen : Control {
     private CheckBox relics = new() { Text = "Relics", ButtonPressed = true };
     private CheckBox potions = new() { Text = "Potions", ButtonPressed = true };
     private CheckBox backgrounds = new() { Text = "Backgrounds (composited scenes, e.g. char select)", ButtonPressed = true };
+    private CheckBox misc = new() { Text = "Misc (treasure chests, odds and ends)", ButtonPressed = true };
     private CheckBox texDump = new() { Text = "Full texture dump (res:// + atlases, slow)", ButtonPressed = false };
     private LineEdit outputPath = new();
     private Button browseButton = new() { Text = "Browse" };
@@ -110,7 +111,7 @@ public partial class ExtractorScreen : Control {
         selectRow.AddChild(deselectAll);
         vbox.AddChild(selectRow);
 
-        var allBoxes = new[] { cards, betaCards, enchantCards, afflictionCards, cardFrames, creatures, skinVariants, formVfx, animations, glowAlpha, relics, potions, backgrounds, texDump };
+        var allBoxes = new[] { cards, betaCards, enchantCards, afflictionCards, cardFrames, creatures, skinVariants, formVfx, animations, glowAlpha, relics, potions, backgrounds, misc, texDump };
 
         var subBoxes = new System.Collections.Generic.HashSet<CheckBox> { betaCards, enchantCards, afflictionCards, cardFrames, skinVariants, formVfx, animations, glowAlpha };
 
@@ -338,6 +339,7 @@ public partial class ExtractorScreen : Control {
             Relics = relics.ButtonPressed,
             Potions = potions.ButtonPressed,
             Backgrounds = backgrounds.ButtonPressed,
+            Misc = misc.ButtonPressed,
             TexDump = texDump.ButtonPressed,
         });
         if (batch.ImagesRequested == 0 && !batch.HasPendingPhases) {
@@ -392,7 +394,7 @@ public partial class ExtractorScreen : Control {
         ("afflictionCards", afflictionCards), ("cardFrames", cardFrames),
         ("creatures", creatures), ("skinVariants", skinVariants), ("formVfx", formVfx),
         ("animations", animations), ("glowAlpha", glowAlpha), ("relics", relics),
-        ("potions", potions), ("backgrounds", backgrounds), ("texDump", texDump),
+        ("potions", potions), ("backgrounds", backgrounds), ("misc", misc), ("texDump", texDump),
     ];
 
     private void RestoreSettings() {

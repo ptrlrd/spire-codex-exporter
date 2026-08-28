@@ -14,7 +14,7 @@ public static class TreasureChestRenders {
                      .Select(static t => (ActModel)ModelDb.Get(t))
                      .OrderBy(a => a.FilePathIdentifier)) {
             if (!ResourceLoader.Exists(act.ChestSpineResourcePath)) continue;
-            string name = $"backgrounds/treasure_chest_act{act.FilePathIdentifier}";
+            string name = $"misc/treasure_chest_act{act.FilePathIdentifier}";
             Submit(batch, config, act, name, open: false);
             Submit(batch, config, act, $"{name}_open", open: true);
             Submit(batch, config, act, $"{name}_looted", open: true, faded: true);
