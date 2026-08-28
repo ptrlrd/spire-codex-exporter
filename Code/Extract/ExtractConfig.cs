@@ -20,6 +20,7 @@ public struct ExtractConfig {
     public bool GlowAlpha;
     public bool Relics;
     public bool Potions;
+    public bool Powers;
     public bool Backgrounds;
     public bool Misc;
     public bool Mock;

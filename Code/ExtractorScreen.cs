@@ -21,6 +21,7 @@ public partial class ExtractorScreen : Control {
     private CheckBox glowAlpha = new() { Text = "+ correct glows/transparency in animation frames (slower)", ButtonPressed = false };
     private CheckBox relics = new() { Text = "Relics", ButtonPressed = true };
     private CheckBox potions = new() { Text = "Potions", ButtonPressed = true };
+    private CheckBox powers = new() { Text = "Powers (big art + combat icons)", ButtonPressed = true };
     private CheckBox backgrounds = new() { Text = "Backgrounds (composited scenes, e.g. char select)", ButtonPressed = true };
     private CheckBox misc = new() { Text = "Misc (treasure chests, odds and ends)", ButtonPressed = true };
     private CheckBox mock = new() { Text = "Mock/debug stuff (joke placeholder beta art, test monsters)", ButtonPressed = false };
@@ -112,7 +113,7 @@ public partial class ExtractorScreen : Control {
         selectRow.AddChild(deselectAll);
         vbox.AddChild(selectRow);
 
-        var allBoxes = new[] { cards, betaCards, enchantCards, afflictionCards, cardFrames, creatures, skinVariants, formVfx, animations, glowAlpha, relics, potions, backgrounds, misc, mock, texDump };
+        var allBoxes = new[] { cards, betaCards, enchantCards, afflictionCards, cardFrames, creatures, skinVariants, formVfx, animations, glowAlpha, relics, potions, powers, backgrounds, misc, mock, texDump };
 
         var subBoxes = new System.Collections.Generic.HashSet<CheckBox> { betaCards, enchantCards, afflictionCards, cardFrames, skinVariants, formVfx, animations, glowAlpha };
 
@@ -339,6 +340,7 @@ public partial class ExtractorScreen : Control {
             GlowAlpha = glowAlpha.ButtonPressed,
             Relics = relics.ButtonPressed,
             Potions = potions.ButtonPressed,
+            Powers = powers.ButtonPressed,
             Backgrounds = backgrounds.ButtonPressed,
             Misc = misc.ButtonPressed,
             Mock = mock.ButtonPressed,
@@ -396,7 +398,7 @@ public partial class ExtractorScreen : Control {
         ("afflictionCards", afflictionCards), ("cardFrames", cardFrames),
         ("creatures", creatures), ("skinVariants", skinVariants), ("formVfx", formVfx),
         ("animations", animations), ("glowAlpha", glowAlpha), ("relics", relics),
-        ("potions", potions), ("backgrounds", backgrounds), ("misc", misc), ("mock", mock), ("texDump", texDump),
+        ("potions", potions), ("powers", powers), ("backgrounds", backgrounds), ("misc", misc), ("mock", mock), ("texDump", texDump),
     ];
 
     private void RestoreSettings() {

@@ -60,6 +60,7 @@ public class ExtractBatch {
         if (config.FormVfx) FormVfxRenders.Enqueue(this, config);
         if (config.Relics) RelicRenders.Enqueue(this, config.Mock);
         if (config.Potions) PotionRenders.Enqueue(this);
+        if (config.Powers) PowerRenders.Enqueue(this, config.Mock);
         if (config.Backgrounds) BackgroundRenders.Enqueue(this);
         if (config.Misc) TreasureChestRenders.Enqueue(this, config);
 

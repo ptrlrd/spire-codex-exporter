@@ -25,6 +25,10 @@ What it extracts, per checkbox on the in-game screen:
   beta render in `relics/beta/`. Every relic's art status (plus which cards have beta
   portraits) is recorded in `beta-art-manifest.json`.
 - **Potions**: rendered at 64x64.
+- **Powers**: every buff/debuff. Big art at native size to `powers/<id>.png` (resolved
+  official -> beta -> missing, like relics; forced beta copies in `powers/beta/`) plus
+  the small in-combat atlas icon to `powers/icons/<id>.png`. Art status is recorded in
+  `beta-art-manifest.json`. No more running the full texture dump just for power icons.
 - **Backgrounds**: composited character-select, menu, combat, boss, and event scenes
   rendered in-engine at 1920x1080. Layered rooms are assembled through the game's
   `NCombatBackground` path rather than exported as disconnected textures. Output uses
@@ -93,6 +97,7 @@ extractor-out/
 │   └── <lang>/<affl>/               complete localized matrices
 ├── relics/  (+ beta/)
 ├── potions/
+├── powers/  (+ beta/)              big art; small combat icons in powers/icons/
 ├── characters/  monsters/           Spine idle renders, trimmed to content
 ├── characters-skins/  monsters-skins/   flat id_skin.png files
 ├── backgrounds/                     one flat folder: char_select_<id>,

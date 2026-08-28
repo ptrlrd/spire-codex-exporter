@@ -9,6 +9,10 @@ public static class BetaManifest {
     private static readonly List<string> relicsBetaOnly = [];
     private static readonly List<string> relicsBetaPlaceholder = [];
     private static readonly List<string> relicsMissingArt = [];
+    private static readonly List<string> powersOfficialAndBeta = [];
+    private static readonly List<string> powersBetaOnly = [];
+    private static readonly List<string> powersBetaPlaceholder = [];
+    private static readonly List<string> powersMissingArt = [];
 
     public static void Reset() {
         cardsWithBeta.Clear();
@@ -17,16 +21,27 @@ public static class BetaManifest {
         relicsBetaOnly.Clear();
         relicsBetaPlaceholder.Clear();
         relicsMissingArt.Clear();
+        powersOfficialAndBeta.Clear();
+        powersBetaOnly.Clear();
+        powersBetaPlaceholder.Clear();
+        powersMissingArt.Clear();
     }
 
     public static void Card(string id) => cardsWithBeta.Add(id);
     public static void CardPlaceholder(string id) => cardsBetaPlaceholder.Add(id);
     public static void RelicPlaceholder(string id) => relicsBetaPlaceholder.Add(id);
+    public static void PowerPlaceholder(string id) => powersBetaPlaceholder.Add(id);
 
     public static void Relic(string id, bool hasOfficial, bool hasBeta) {
         if (hasOfficial && hasBeta) relicsOfficialAndBeta.Add(id);
         else if (hasBeta) relicsBetaOnly.Add(id);
         else if (!hasOfficial) relicsMissingArt.Add(id);
+    }
+
+    public static void Power(string id, bool hasOfficial, bool hasBeta) {
+        if (hasOfficial && hasBeta) powersOfficialAndBeta.Add(id);
+        else if (hasBeta) powersBetaOnly.Add(id);
+        else if (!hasOfficial) powersMissingArt.Add(id);
     }
 
     public static List<string> FindPlaceholders(List<(string Id, string TexPath)> items) {
@@ -50,7 +65,8 @@ public static class BetaManifest {
     }
 
     public static void Write() {
-        if (cardsWithBeta.Count + relicsOfficialAndBeta.Count + relicsBetaOnly.Count + relicsMissingArt.Count == 0)
+        if (cardsWithBeta.Count + relicsOfficialAndBeta.Count + relicsBetaOnly.Count + relicsMissingArt.Count
+            + powersOfficialAndBeta.Count + powersBetaOnly.Count + powersMissingArt.Count == 0)
             return;
         var json = new System.Text.StringBuilder();
         json.Append("{\n");
@@ -59,7 +75,11 @@ public static class BetaManifest {
         json.Append($"  \"relicsOfficialAndBeta\": {Arr(relicsOfficialAndBeta)},\n");
         json.Append($"  \"relicsBetaOnly\": {Arr(relicsBetaOnly)},\n");
         json.Append($"  \"relicsBetaPlaceholderArt\": {Arr(relicsBetaPlaceholder)},\n");
-        json.Append($"  \"relicsMissingArt\": {Arr(relicsMissingArt)}\n");
+        json.Append($"  \"relicsMissingArt\": {Arr(relicsMissingArt)},\n");
+        json.Append($"  \"powersOfficialAndBeta\": {Arr(powersOfficialAndBeta)},\n");
+        json.Append($"  \"powersBetaOnly\": {Arr(powersBetaOnly)},\n");
+        json.Append($"  \"powersBetaPlaceholderArt\": {Arr(powersBetaPlaceholder)},\n");
+        json.Append($"  \"powersMissingArt\": {Arr(powersMissingArt)}\n");
         json.Append("}\n");
         var file = Godot.FileAccess.Open(ExtractBatch.BaseDir.PathJoin("beta-art-manifest.json"), Godot.FileAccess.ModeFlags.Write);
         file.StoreString(json.ToString());
