@@ -18,3 +18,4 @@ AGENTS.md
 
 # Third-party binary (https://vgmstream.org), used by extract_audio.py
 tools/vgmstream/
+__pycache__/

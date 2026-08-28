@@ -96,7 +96,6 @@ extractor-out/
 ├── characters-forms/<char>_<form>.png   characters with their form VFX active, plus
 │   animations/characters-forms/<char>_<form>/NNN.png   live-captured aura sequences
 │                                    (fps measured per machine, in manifest.json)
-
 ├── audio/<bank>/<stream_name>.wav   SFX + music, via tools/extract_audio.py
 └── assets/                          full texture dump, tidy game-tree mirror
     ├── map/ ui/ packed/ powers/ ... atlases/ atlas-sprites/<atlas>/ other/
@@ -155,3 +154,11 @@ Reads `R2_ACCESS_KEY_ID` / `R2_SECRET_ACCESS_KEY` / `R2_ENDPOINT` and
 `R2_IMAGES_BUCKET` (or `R2_BUCKET`) from the env, same style as the spire-codex
 backend. Syncs into the `extracted/` prefix by default, skipping files whose size
 already matches. `--force` re-uploads everything.
+
+## License
+
+MIT, see `LICENSE`. The rendering approach adapted from
+[OceanUwU/sts2-exporter](https://github.com/OceanUwU/sts2-exporter) keeps its own
+MIT notice in `third_party/sts2-exporter-LICENSE.txt`. The license covers this
+tool's code only: everything the tool exports is Slay the Spire 2 art and belongs
+to MegaCrit. Exports are for personal use, wikis, and community content.
