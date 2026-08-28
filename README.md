@@ -38,7 +38,8 @@ What it extracts, per checkbox on the in-game screen:
   the post-pick look): `misc/treasure_chest_act1.png`, `_open.png`, `_looted.png`.
   Plus the Sovereign Blade summon at three damage stages, staged the way the game's
   own forge logic does it: `misc/sovereign_blade.png` (fresh), `_big.png` (60+
-  damage hilt), `_max.png` (200 damage).
+  damage hilt), `_max.png` (200 damage), and matching `sovereign_blade_sword*`
+  versions with just the weapon (no particles, glow, or fire overlay).
 - **Mock/debug stuff** (off by default): the game's joke placeholder beta art (the
   identical stand-in images reused across many cards/relics) and debug monsters
   (Big Dummy, the MOCK_* family). Excluded from exports unless ticked; placeholder

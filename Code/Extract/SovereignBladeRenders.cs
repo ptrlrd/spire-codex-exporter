@@ -12,9 +12,12 @@ public static class SovereignBladeRenders {
         Submit(batch, config, "misc/sovereign_blade", 30f);
         Submit(batch, config, "misc/sovereign_blade_big", 100f);
         Submit(batch, config, "misc/sovereign_blade_max", 200f);
+        Submit(batch, config, "misc/sovereign_blade_sword", 30f, clean: true);
+        Submit(batch, config, "misc/sovereign_blade_sword_big", 100f, clean: true);
+        Submit(batch, config, "misc/sovereign_blade_sword_max", 200f, clean: true);
     }
 
-    private static void Submit(ExtractBatch batch, ExtractConfig config, string path, float damage) {
+    private static void Submit(ExtractBatch batch, ExtractConfig config, string path, float damage, bool clean = false) {
         bool ready = false;
         batch.Submit(new(Canvas, path, onStart: drawer => {
             Node2D sword = StealSword()
@@ -34,7 +37,7 @@ public static class SovereignBladeRenders {
                 Toggle(container, "Spikes2", !smallHilt);
                 Toggle(container, "SpikeCircle2", !smallHilt);
                 Toggle(container, "Detail", damage >= 0.66f);
-                Toggle(container, "BladeGlow", true);
+                Toggle(container, "BladeGlow", false);
                 Toggle(container, "ForgeSparks", false);
                 Toggle(container, "SpawnFlames", false);
                 Toggle(container, "SpawnFlamesBack", false);
@@ -42,6 +45,14 @@ public static class SovereignBladeRenders {
                     int amount = (int)(size * 30f);
                     charge.Emitting = amount > 0;
                     if (amount > 0) charge.Amount = amount;
+                }
+                if (clean) {
+                    foreach (Node child in container.GetChildren())
+                        if (child is GpuParticles2D particles) {
+                            particles.Visible = false;
+                            particles.Emitting = false;
+                        }
+                    Toggle(container, "SteppedFireMix", false);
                 }
             }
             MegaSprite sprite = new(sword);
