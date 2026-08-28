@@ -28,7 +28,8 @@ What it extracts, per checkbox on the in-game screen:
 - **Backgrounds**: composited character-select, menu, combat, boss, and event scenes
   rendered in-engine at 1920x1080. Layered rooms are assembled through the game's
   `NCombatBackground` path rather than exported as disconnected textures. Output uses
-  flat names under `backgrounds/`.
+  flat names under `backgrounds/`. Also includes the treasure room chest, closed and
+  open, once per act (`treasure_chest_act1.png`, `treasure_chest_act1_open.png`, ...).
 - **Full texture dump**: every standalone texture under `res://` plus every sprite
   unpacked from the texture atlases. Slow, off by default. This covers everything else:
   maps, icons, UI, powers, orbs, event art, compendium art. Output is a tidy `assets/`
@@ -88,7 +89,8 @@ extractor-out/
 ├── characters/  monsters/           Spine idle renders, trimmed to content
 ├── characters-skins/  monsters-skins/   flat id_skin.png files
 ├── backgrounds/                     one flat folder: char_select_<id>,
-│                                    <room>, main_menu_bg
+│                                    <room>, main_menu_bg,
+│                                    treasure_chest_act<n>(_open)
 ├── animations/<kind>/<id>/(<skin>/)<anim>/NNN.png  + manifest.json per creature
 ├── animations/cards/(<lang>/)<name>/NNN.png   full ancient-card renders, one per
 │                                    banner-flame frame (10fps loop, see manifest.json),
