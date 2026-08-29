@@ -23,7 +23,10 @@ What it extracts, per checkbox on the in-game screen:
 - **Relics**: big icons at 200x200. The game resolves relic art official -> beta ->
   missing placeholder; relics that have both official and beta art also get a forced
   beta render in `relics/beta/`. Every relic's art status (plus which cards have beta
-  portraits) is recorded in `beta-art-manifest.json`.
+  portraits) is recorded in `beta-art-manifest.json`. The inspect screen's rarity
+  frame renders per rarity through the game's real HSV shader into `relics/frames/`
+  (base plus common/uncommon/rare/shop/event/ancient), with the shader values
+  documented in `relics/frames/shader-values.txt`.
 - **Potions**: rendered at 64x64.
 - **Powers**: every buff/debuff. Big art at native size to `powers/<id>.png` (resolved
   official -> beta -> missing, like relics; forced beta copies in `powers/beta/`) plus
