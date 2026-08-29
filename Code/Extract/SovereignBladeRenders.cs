@@ -148,11 +148,14 @@ public static class SovereignBladeRenders {
                 Toggle(container, "SpikeCircle2", !smallHilt);
                 Toggle(container, "Detail", damage >= 0.66f);
                 Toggle(container, "BladeGlow", false);
-                Toggle(container, "YellowDots", false);
                 Toggle(container, "ForgeSparks", false);
                 Toggle(container, "SpawnFlames", false);
                 Toggle(container, "SpawnFlamesBack", false);
-                Toggle(container, "ChargeParticles", false);
+                if (container.GetNodeOrNull<GpuParticles2D>("ChargeParticles") is { } charge) {
+                    int amount = (int)(size * 30f);
+                    charge.Emitting = amount > 0;
+                    if (amount > 0) charge.Amount = amount;
+                }
                 if (clean) {
                     foreach (Node child in container.GetChildren())
                         if (child is GpuParticles2D particles) {
