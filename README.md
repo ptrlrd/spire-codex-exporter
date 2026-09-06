@@ -44,7 +44,10 @@ What it extracts, per checkbox on the in-game screen:
   Plus the Sovereign Blade summon at three damage stages, staged the way the game's
   own forge logic does it: `misc/sovereign_blade.png` (fresh), `_big.png` (60+
   damage hilt), `_max.png` (200 damage), and matching `sovereign_blade_sword*`
-  versions with just the weapon (no particles, glow, or fire overlay).
+  versions with just the weapon (no particles, glow, or fire overlay). And the map's
+  boss node icons under `misc/boss_nodes/<encounter_id>_icon.png`: static ones with
+  their `_outline` sibling, Spine-animated ones (Queen, Ceremonial Beast, The
+  Insatiable) as untinted stills through the game's own map-point rig.
 - **Mock/debug stuff** (off by default): the game's joke placeholder beta art (the
   identical stand-in images reused across many cards/relics) and debug monsters
   (Big Dummy, the MOCK_* family). Excluded from exports unless ticked; placeholder

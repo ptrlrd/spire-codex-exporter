@@ -65,6 +65,7 @@ public class ExtractBatch {
         if (config.Misc) {
             TreasureChestRenders.Enqueue(this, config);
             SovereignBladeRenders.Enqueue(this, config);
+            BossNodeRenders.Enqueue(this, config);
         }
 
         if (config.TexDump) AddPhase(() => TextureDump.Run(this));
