@@ -11,6 +11,7 @@ namespace SpireExtractor.Extract;
 
 public static class CardRenders {
     private static readonly Vector2I ImgSize = new(734, 916);
+    private const int MaxRenderedUpgrades = 6;
 
     public static void Enqueue(ExtractBatch batch, ExtractConfig config) {
         if (config.Cards)
@@ -34,7 +35,7 @@ public static class CardRenders {
 
     public static IEnumerable<(CardModel Canonical, int Upgrades, string Name)> LibraryCardStates() {
         foreach (CardModel canonical in ModelDb.AllCards.Where(m => m.ShouldShowInCardLibrary)) {
-            for (int upgrades = 0; upgrades <= Mathf.Max(0, canonical.MaxUpgradeLevel); upgrades++) {
+            for (int upgrades = 0; upgrades <= Mathf.Clamp(canonical.MaxUpgradeLevel, 0, MaxRenderedUpgrades); upgrades++) {
                 string baseName = canonical.Id.Entry.ToLowerInvariant();
                 string name = upgrades == 0 ? baseName : upgrades == 1 ? $"{baseName}_plus" : $"{baseName}_plus{upgrades}";
                 yield return (canonical, upgrades, name);
