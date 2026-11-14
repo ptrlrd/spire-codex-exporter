@@ -52,6 +52,7 @@ public class ExtractBatch {
 
         NGame._window.Size = new(1920, 1080);
         BetaManifest.Reset();
+        CardRenders.Filter = config.CardsFilter ?? [];
         if (config.Cards || config.Languages is { Length: > 0 }) CardRenders.Enqueue(this, config);
         if (config.Enchantments || config.Afflictions)
             AttachmentRenders.Enqueue(this, config.Enchantments, config.Afflictions);

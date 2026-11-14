@@ -334,6 +334,9 @@ public partial class ExtractorScreen : Control {
             SkinVariants = skinVariants.ButtonPressed,
             FormVfx = formVfx.ButtonPressed,
             Animations = animations.ButtonPressed,
+            CardsFilter = OutputConfig.LoadSettings().TryGetValue("cardsFilter", out string cardsFilter)
+                ? cardsFilter.ToLowerInvariant().Split(',', System.StringSplitOptions.RemoveEmptyEntries | System.StringSplitOptions.TrimEntries)
+                : [],
             AnimationsFilter = OutputConfig.LoadSettings().TryGetValue("animationsFilter", out string filter)
                 ? filter.ToLowerInvariant().Split(',', System.StringSplitOptions.RemoveEmptyEntries | System.StringSplitOptions.TrimEntries)
                 : [],

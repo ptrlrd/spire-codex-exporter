@@ -3,6 +3,7 @@ namespace SpireExtractor.Extract;
 public struct ExtractConfig {
     public bool Cards;
     public bool BetaCardArt;
+    public string[] CardsFilter;
 
     public string[] Languages;
 

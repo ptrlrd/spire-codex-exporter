@@ -10,7 +10,8 @@ anyone to use. Released on the Steam Workshop as "Spire Codex Exporter" (item
 What it extracts, per checkbox on the in-game screen:
 
 - **Cards**: full in-game renders (frame + art + cost + text) for every library card at
-  every upgrade level, 734x916. Plus beta art variants where they exist.
+  every upgrade level, 734x916. Plus beta art variants where they exist. Wither gets all
+  three of its looks, and Mad Science gets every type and rider combination.
 - **Characters + monsters**: rendered from the game's own Spine visuals, frozen on their
   idle pose. Bosses are monsters, so they're included.
   - **Skin variants**: every named Spine skin gets its own render (Byrdpip's four pet

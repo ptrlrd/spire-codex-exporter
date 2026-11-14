@@ -42,9 +42,7 @@ public static class AttachmentRenders {
 
     private static ViewportManager.DrawRequest MatrixRequest(PackedScene cardScene, string path, CardModel canonical, int upgrades, EnchantmentModel ench, AfflictionModel aff) =>
         new(CardSize, path, onStart: drawer => {
-            CardModel model = canonical.ToMutable();
-            for (int i = 0; i < upgrades; i++)
-                model.UpgradeInternal();
+            CardModel model = CardRenders.StateModel(canonical, upgrades);
             if (ench != null) {
                 EnchantmentModel e = ench.ToMutable();
                 e.Amount = 999;

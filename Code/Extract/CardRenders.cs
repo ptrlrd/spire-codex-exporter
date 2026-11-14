@@ -4,6 +4,7 @@ using MegaCrit.Sts2.Core.Localization;
 using MegaCrit.Sts2.Core.Logging;
 using MegaCrit.Sts2.Core.Models;
 using MegaCrit.Sts2.Core.Models.Cards;
+using MegaCrit.Sts2.Core.Models.Events;
 using MegaCrit.Sts2.Core.Nodes.Cards;
 using FileAccess = Godot.FileAccess;
 
@@ -12,6 +13,17 @@ namespace SpireExtractor.Extract;
 public static class CardRenders {
     private static readonly Vector2I ImgSize = new(734, 916);
     private const int MaxRenderedUpgrades = 6;
+    private const int WitherLooks = 3;
+
+    public static string[] Filter = [];
+
+    private static bool PassesFilter(string name) => Filter.Length == 0 || Filter.Any(name.Contains);
+
+    private static readonly (CardType Type, TinkerTime.RiderEffect[] Riders)[] MadScienceLooks = [
+        (CardType.Attack, [TinkerTime.RiderEffect.Sapping, TinkerTime.RiderEffect.Violence, TinkerTime.RiderEffect.Choking]),
+        (CardType.Skill, [TinkerTime.RiderEffect.Energized, TinkerTime.RiderEffect.Wisdom, TinkerTime.RiderEffect.Chaos]),
+        (CardType.Power, [TinkerTime.RiderEffect.Expertise, TinkerTime.RiderEffect.Curious, TinkerTime.RiderEffect.Improvement]),
+    ];
 
     public static void Enqueue(ExtractBatch batch, ExtractConfig config) {
         if (config.Cards)
@@ -35,10 +47,44 @@ public static class CardRenders {
 
     public static IEnumerable<(CardModel Canonical, int Upgrades, string Name)> LibraryCardStates() {
         foreach (CardModel canonical in ModelDb.AllCards.Where(m => m.ShouldShowInCardLibrary)) {
-            for (int upgrades = 0; upgrades <= Mathf.Clamp(canonical.MaxUpgradeLevel, 0, MaxRenderedUpgrades); upgrades++) {
+            int maxUpgrades = canonical is Wither ? WitherLooks - 1 : Mathf.Clamp(canonical.MaxUpgradeLevel, 0, MaxRenderedUpgrades);
+            for (int upgrades = 0; upgrades <= maxUpgrades; upgrades++) {
                 string baseName = canonical.Id.Entry.ToLowerInvariant();
                 string name = upgrades == 0 ? baseName : upgrades == 1 ? $"{baseName}_plus" : $"{baseName}_plus{upgrades}";
-                yield return (canonical, upgrades, name);
+                if (PassesFilter(name))
+                    yield return (canonical, upgrades, name);
+            }
+        }
+    }
+
+    public static CardModel StateModel(CardModel canonical, int upgrades) {
+        CardModel model = canonical.ToMutable();
+        for (int i = 0; i < upgrades; i++) {
+            if (model is Wither wither)
+                wither.FakeUpgrade();
+            else
+                model.UpgradeInternal();
+        }
+        return model;
+    }
+
+    public static IEnumerable<(CardModel Model, string Name)> MadScienceStates() {
+        if (ModelDb.AllCards.OfType<MadScience>().FirstOrDefault() is not { } canonical)
+            yield break;
+        foreach (var (type, riders) in MadScienceLooks) {
+            string typeName = $"mad_science_{type.ToString().ToLowerInvariant()}";
+            foreach (TinkerTime.RiderEffect rider in riders.Prepend(TinkerTime.RiderEffect.None)) {
+                string baseName = rider == TinkerTime.RiderEffect.None ? typeName : $"{typeName}_{rider.ToString().ToLowerInvariant()}";
+                if (!PassesFilter(baseName))
+                    continue;
+                for (int upgrades = 0; upgrades <= Mathf.Clamp(canonical.MaxUpgradeLevel, 0, 1); upgrades++) {
+                    MadScience model = (MadScience)canonical.ToMutable();
+                    model.TinkerTimeType = type;
+                    model.TinkerTimeRider = rider;
+                    for (int i = 0; i < upgrades; i++)
+                        model.UpgradeInternal();
+                    yield return (model, upgrades == 0 ? baseName : $"{baseName}_plus");
+                }
             }
         }
     }
@@ -61,9 +107,7 @@ public static class CardRenders {
             }
         }
         foreach (var (canonical, upgrades, name) in LibraryCardStates()) {
-            CardModel model = canonical.ToMutable();
-            for (int i = 0; i < upgrades; i++)
-                model.UpgradeInternal();
+            CardModel model = StateModel(canonical, upgrades);
             batch.Submit(Request(cardScene, model, $"{dir}/{name}", false));
             if (betaArt && model.HasBetaPortrait && (mockArt || !placeholders.Contains(canonical.Id.Entry)))
                 batch.Submit(Request(cardScene, model, $"cards/beta/{name}", true));
@@ -71,6 +115,26 @@ public static class CardRenders {
             if (canonical.Rarity == CardRarity.Ancient)
                 for (int f = 0; f < flameFrames; f++)
                     batch.Submit(Request(cardScene, model, $"animations/{dir}/{name}/{f:D3}", false, flameFrame: f));
+        }
+        foreach (var (model, name) in MadScienceStates())
+            batch.Submit(Request(cardScene, model, $"{dir}/{name}", false));
+        if (recordManifest && Filter.Length > 0)
+            EnqueuePortraits(batch);
+    }
+
+    private static void EnqueuePortraits(ExtractBatch batch) {
+        HashSet<string> seen = [];
+        IEnumerable<CardModel> models = LibraryCardStates().Select(s => StateModel(s.Canonical, s.Upgrades))
+            .Concat(MadScienceStates().Select(s => s.Model));
+        foreach (CardModel model in models) {
+            string path = model.PortraitPath;
+            if (!seen.Add(path) || !ResourceLoader.Exists(path))
+                continue;
+            Texture2D texture = ResourceLoader.Load<Texture2D>(path, null, ResourceLoader.CacheMode.Reuse);
+            if (texture == null)
+                continue;
+            batch.Submit(new((Vector2I)texture.GetSize(), $"card-portraits/{path.GetFile().GetBaseName()}",
+                action: drawer => drawer.DrawTexture(texture, Vector2.Zero)));
         }
     }
 
