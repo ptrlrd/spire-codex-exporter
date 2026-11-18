@@ -31,18 +31,28 @@ public static class CardRenders {
         if (config.Languages is not { Length: > 0 })
             return;
         string original = LocManager.Instance.Language;
+        string finished = null;
         foreach (string language in config.Languages) {
             string lang = language;
             batch.AddPhase(() => {
+                if (finished != null) Log.Info(finished);
                 Log.Info($"[SpireExtractor] switching language to {lang} for card renders");
                 LocManager.Instance.SetLanguage(lang);
+                int start = batch.ImagesRequested;
                 EnqueueSet(batch, $"cards/{lang}", betaArt: false, recordManifest: false, mockArt: true);
-
-                if (config.Enchantments || config.Afflictions)
-                    AttachmentRenders.EnqueueCards(batch, lang, config.Enchantments, config.Afflictions);
+                int afterCards = batch.ImagesRequested;
+                if (config.Enchantments)
+                    AttachmentRenders.EnqueueCards(batch, lang, true, false);
+                int afterEnchants = batch.ImagesRequested;
+                if (config.Afflictions)
+                    AttachmentRenders.EnqueueCards(batch, lang, false, true);
+                finished = $"[SpireExtractor] finished language {lang} (cards and flame frames {afterCards - start}, enchant {afterEnchants - afterCards}, affliction {batch.ImagesRequested - afterEnchants})";
             });
         }
-        batch.AddPhase(() => LocManager.Instance.SetLanguage(original));
+        batch.AddPhase(() => {
+            if (finished != null) Log.Info(finished);
+            LocManager.Instance.SetLanguage(original);
+        });
     }
 
     public static IEnumerable<(CardModel Canonical, int Upgrades, string Name)> LibraryCardStates() {

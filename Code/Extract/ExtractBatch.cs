@@ -54,7 +54,8 @@ public class ExtractBatch {
         BetaManifest.Reset();
         CardRenders.Filter = config.CardsFilter ?? [];
         if (config.Cards || config.Languages is { Length: > 0 }) CardRenders.Enqueue(this, config);
-        if (config.Enchantments || config.Afflictions)
+        bool skipBaseMatrix = config.SkipBaseMatrix && config.Languages is { Length: > 0 };
+        if ((config.Enchantments || config.Afflictions) && !skipBaseMatrix)
             AttachmentRenders.Enqueue(this, config.Enchantments, config.Afflictions);
         if (config.CardFrames) CardFrameRenders.Enqueue(this);
         if (config.Creatures) CreatureRenders.Enqueue(this, config);

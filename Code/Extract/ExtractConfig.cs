@@ -6,6 +6,7 @@ public struct ExtractConfig {
     public string[] CardsFilter;
 
     public string[] Languages;
+    public bool SkipBaseMatrix;
 
     public bool Enchantments;
     public bool Afflictions;

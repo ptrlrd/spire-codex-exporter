@@ -11,6 +11,8 @@ public partial class ExtractorScreen : Control {
     private CheckBox betaCards = new() { Text = "+ beta card art variants", ButtonPressed = true };
 
     private OptionButton langPicker = new();
+    private string[] listedLangs = [];
+    private int listedIndex = -1;
     private CheckBox enchantCards = new() { Text = "+ enchanted versions of every card (enchant x card matrix, big)", ButtonPressed = true };
     private CheckBox afflictionCards = new() { Text = "+ afflicted versions of every card (affliction x card matrix)", ButtonPressed = true };
     private CheckBox cardFrames = new() { Text = "+ frame template pieces (site compositor, incl. ancient)", ButtonPressed = true };
@@ -324,8 +326,10 @@ public partial class ExtractorScreen : Control {
             Languages = langPicker.Selected switch {
                 0 => [],
                 1 => MegaCrit.Sts2.Core.Localization.LocManager.Languages.ToArray(),
+                var i when i == listedIndex => listedLangs,
                 var i => [MegaCrit.Sts2.Core.Localization.LocManager.Languages[i - 2]],
             },
+            SkipBaseMatrix = OutputConfig.LoadSettings().TryGetValue("skipBaseMatrix", out string skipBase) && skipBase == "1",
             Enchantments = enchantCards.ButtonPressed,
             Afflictions = afflictionCards.ButtonPressed,
             CardFrames = cardFrames.ButtonPressed,
@@ -411,10 +415,30 @@ public partial class ExtractorScreen : Control {
             if (saved.TryGetValue(key, out string v))
                 box.ButtonPressed = v == "1";
         if (saved.TryGetValue("languages", out string lang)) {
-            int idx = lang == "all" ? 1 : 0;
             var langs = MegaCrit.Sts2.Core.Localization.LocManager.Languages;
-            for (int i = 0; idx == 0 && i < langs.Count; i++)
-                if (langs[i] == lang) idx = i + 2;
+            int idx = 0;
+            if (lang == "all") {
+                idx = 1;
+            } else if (lang != "current") {
+                List<string> picked = [];
+                foreach (string id in lang.ToLowerInvariant().Split(',', System.StringSplitOptions.RemoveEmptyEntries | System.StringSplitOptions.TrimEntries)) {
+                    if (!langs.Contains(id))
+                        MegaCrit.Sts2.Core.Logging.Log.Info($"[SpireExtractor] skipping unknown language '{id}' from settings.txt (known: {string.Join(", ", langs)})");
+                    else if (!picked.Contains(id))
+                        picked.Add(id);
+                }
+                if (picked.Count == 1) {
+                    idx = langs.IndexOf(picked[0]) + 2;
+                } else if (picked.Count > 1) {
+                    listedLangs = picked.ToArray();
+                    if (listedIndex < 0) {
+                        langPicker.AddItem("");
+                        listedIndex = langPicker.ItemCount - 1;
+                    }
+                    langPicker.SetItemText(listedIndex, $"list: {string.Join(", ", listedLangs)}");
+                    idx = listedIndex;
+                }
+            }
             langPicker.Select(idx);
         }
     }
@@ -426,6 +450,7 @@ public partial class ExtractorScreen : Control {
         map["languages"] = langPicker.Selected switch {
             0 => "current",
             1 => "all",
+            var i when i == listedIndex => string.Join(",", listedLangs),
             var i => MegaCrit.Sts2.Core.Localization.LocManager.Languages[i - 2],
         };
         OutputConfig.SaveSettings(map);
