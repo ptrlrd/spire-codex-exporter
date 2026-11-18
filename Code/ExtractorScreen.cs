@@ -10,9 +10,9 @@ public partial class ExtractorScreen : Control {
     private CheckBox cards = new() { Text = "Cards (full renders, all upgrade levels)", ButtonPressed = true };
     private CheckBox betaCards = new() { Text = "+ beta card art variants", ButtonPressed = true };
 
-    private OptionButton langPicker = new();
-    private string[] listedLangs = [];
-    private int listedIndex = -1;
+    private MenuButton langMenu = new() { Flat = false };
+    private readonly List<string> pickedLangs = [];
+    private CheckBox skipBaseMatrix = new() { Text = "+ skip the no-language matrix when languages are picked", ButtonPressed = false };
     private CheckBox enchantCards = new() { Text = "+ enchanted versions of every card (enchant x card matrix, big)", ButtonPressed = true };
     private CheckBox afflictionCards = new() { Text = "+ afflicted versions of every card (affliction x card matrix)", ButtonPressed = true };
     private CheckBox cardFrames = new() { Text = "+ frame template pieces (site compositor, incl. ancient)", ButtonPressed = true };
@@ -115,12 +115,12 @@ public partial class ExtractorScreen : Control {
         selectRow.AddChild(deselectAll);
         vbox.AddChild(selectRow);
 
-        var allBoxes = new[] { cards, betaCards, enchantCards, afflictionCards, cardFrames, creatures, skinVariants, formVfx, animations, glowAlpha, relics, potions, powers, backgrounds, misc, mock, texDump };
+        var allBoxes = new[] { cards, betaCards, enchantCards, afflictionCards, skipBaseMatrix, cardFrames, creatures, skinVariants, formVfx, animations, glowAlpha, relics, potions, powers, backgrounds, misc, mock, texDump };
 
-        var subBoxes = new System.Collections.Generic.HashSet<CheckBox> { betaCards, enchantCards, afflictionCards, cardFrames, skinVariants, formVfx, animations, glowAlpha };
+        var subBoxes = new System.Collections.Generic.HashSet<CheckBox> { betaCards, enchantCards, afflictionCards, skipBaseMatrix, cardFrames, skinVariants, formVfx, animations, glowAlpha };
 
-        selectAll.Connect(Button.SignalName.Pressed, Callable.From(() => { foreach (var b in allBoxes) b.ButtonPressed = true; langPicker.Select(1); }));
-        deselectAll.Connect(Button.SignalName.Pressed, Callable.From(() => { foreach (var b in allBoxes) b.ButtonPressed = false; langPicker.Select(0); }));
+        selectAll.Connect(Button.SignalName.Pressed, Callable.From(() => { foreach (var b in allBoxes) b.ButtonPressed = b != skipBaseMatrix; PickLangs(GameLangs); }));
+        deselectAll.Connect(Button.SignalName.Pressed, Callable.From(() => { foreach (var b in allBoxes) b.ButtonPressed = false; PickLangs([]); }));
         foreach (var cb in allBoxes) {
             bool sub = subBoxes.Contains(cb);
             int iconSize = sub ? 22 : 26;
@@ -323,13 +323,8 @@ public partial class ExtractorScreen : Control {
         batch.Run(new ExtractConfig {
             Cards = cards.ButtonPressed,
             BetaCardArt = betaCards.ButtonPressed,
-            Languages = langPicker.Selected switch {
-                0 => [],
-                1 => MegaCrit.Sts2.Core.Localization.LocManager.Languages.ToArray(),
-                var i when i == listedIndex => listedLangs,
-                var i => [MegaCrit.Sts2.Core.Localization.LocManager.Languages[i - 2]],
-            },
-            SkipBaseMatrix = OutputConfig.LoadSettings().TryGetValue("skipBaseMatrix", out string skipBase) && skipBase == "1",
+            Languages = pickedLangs.ToArray(),
+            SkipBaseMatrix = skipBaseMatrix.ButtonPressed,
             Enchantments = enchantCards.ButtonPressed,
             Afflictions = afflictionCards.ButtonPressed,
             CardFrames = cardFrames.ButtonPressed,
@@ -367,7 +362,7 @@ public partial class ExtractorScreen : Control {
         outputPath.Editable = !busy;
         browseButton.Disabled = busy;
         defaultButton.Disabled = busy;
-        langPicker.Disabled = busy;
+        langMenu.Disabled = busy;
     }
 
     private static readonly System.Collections.Generic.Dictionary<string, string> LangNames = new() {
@@ -378,14 +373,39 @@ public partial class ExtractorScreen : Control {
         ["spa"] = "Spanish (Spain)", ["tha"] = "Thai", ["tur"] = "Turkish",
     };
 
+    private static IReadOnlyList<string> GameLangs => MegaCrit.Sts2.Core.Localization.LocManager.Languages.ToArray();
+
+    private void PickLangs(IEnumerable<string> langs) {
+        pickedLangs.Clear();
+        pickedLangs.AddRange(langs);
+        RefreshLangMenu();
+    }
+
+    private void RefreshLangMenu() {
+        var langs = GameLangs;
+        PopupMenu popup = langMenu.GetPopup();
+        for (int i = 0; i < langs.Count; i++)
+            popup.SetItemChecked(i, pickedLangs.Contains(langs[i]));
+        langMenu.Text = pickedLangs.Count == 0 ? "current only"
+            : pickedLangs.Count == langs.Count ? $"all {langs.Count} languages"
+            : string.Join(", ", pickedLangs);
+    }
+
     private Control LangRow() {
-        langPicker.AddItem("current only");
-        langPicker.AddItem($"all {MegaCrit.Sts2.Core.Localization.LocManager.Languages.Count} languages");
-        foreach (string lang in MegaCrit.Sts2.Core.Localization.LocManager.Languages)
-            langPicker.AddItem(LangNames.TryGetValue(lang, out var name) ? $"{name} ({lang})" : lang);
-        langPicker.Selected = 0;
-        langPicker.AddThemeFontSizeOverride("font_size", 13);
-        Skin.UseKreon(langPicker);
+        var langs = GameLangs;
+        PopupMenu popup = langMenu.GetPopup();
+        popup.HideOnCheckableItemSelection = false;
+        foreach (string lang in langs)
+            popup.AddCheckItem(LangNames.TryGetValue(lang, out var name) ? $"{name} ({lang})" : lang);
+        popup.Connect(PopupMenu.SignalName.IndexPressed, Callable.From<long>(i => {
+            string lang = langs[(int)i];
+            if (!pickedLangs.Remove(lang))
+                pickedLangs.Add(lang);
+            RefreshLangMenu();
+        }));
+        langMenu.TooltipText = "Tick any number of languages. None ticked means the current game language only.";
+        Skin.Small(langMenu);
+        RefreshLangMenu();
         var label = new Label { Text = "+ card text languages:" };
         label.AddThemeColorOverride("font_color", Skin.TextMuted);
         label.AddThemeFontSizeOverride("font_size", 13);
@@ -393,7 +413,7 @@ public partial class ExtractorScreen : Control {
         var row = new HBoxContainer();
         row.AddThemeConstantOverride("separation", 10);
         row.AddChild(label);
-        row.AddChild(langPicker);
+        row.AddChild(langMenu);
         var indent = new MarginContainer();
         indent.AddThemeConstantOverride("margin_left", 32);
         indent.AddChild(row);
@@ -402,7 +422,7 @@ public partial class ExtractorScreen : Control {
 
     private (string Key, CheckBox Box)[] SettingBoxes() => [
         ("cards", cards), ("betaCards", betaCards), ("enchantCards", enchantCards),
-        ("afflictionCards", afflictionCards), ("cardFrames", cardFrames),
+        ("afflictionCards", afflictionCards), ("skipBaseMatrix", skipBaseMatrix), ("cardFrames", cardFrames),
         ("creatures", creatures), ("skinVariants", skinVariants), ("formVfx", formVfx),
         ("animations", animations), ("glowAlpha", glowAlpha), ("relics", relics),
         ("potions", potions), ("powers", powers), ("backgrounds", backgrounds), ("misc", misc), ("mock", mock), ("texDump", texDump),
@@ -415,31 +435,18 @@ public partial class ExtractorScreen : Control {
             if (saved.TryGetValue(key, out string v))
                 box.ButtonPressed = v == "1";
         if (saved.TryGetValue("languages", out string lang)) {
-            var langs = MegaCrit.Sts2.Core.Localization.LocManager.Languages;
-            int idx = 0;
-            if (lang == "all") {
-                idx = 1;
-            } else if (lang != "current") {
-                List<string> picked = [];
+            var langs = GameLangs;
+            List<string> picked = [];
+            if (lang == "all")
+                picked.AddRange(langs);
+            else if (lang != "current")
                 foreach (string id in lang.ToLowerInvariant().Split(',', System.StringSplitOptions.RemoveEmptyEntries | System.StringSplitOptions.TrimEntries)) {
                     if (!langs.Contains(id))
                         MegaCrit.Sts2.Core.Logging.Log.Info($"[SpireExtractor] skipping unknown language '{id}' from settings.txt (known: {string.Join(", ", langs)})");
                     else if (!picked.Contains(id))
                         picked.Add(id);
                 }
-                if (picked.Count == 1) {
-                    idx = langs.IndexOf(picked[0]) + 2;
-                } else if (picked.Count > 1) {
-                    listedLangs = picked.ToArray();
-                    if (listedIndex < 0) {
-                        langPicker.AddItem("");
-                        listedIndex = langPicker.ItemCount - 1;
-                    }
-                    langPicker.SetItemText(listedIndex, $"list: {string.Join(", ", listedLangs)}");
-                    idx = listedIndex;
-                }
-            }
-            langPicker.Select(idx);
+            PickLangs(picked);
         }
     }
 
@@ -447,12 +454,9 @@ public partial class ExtractorScreen : Control {
         var map = OutputConfig.LoadSettings();
         foreach (var (key, box) in SettingBoxes())
             map[key] = box.ButtonPressed ? "1" : "0";
-        map["languages"] = langPicker.Selected switch {
-            0 => "current",
-            1 => "all",
-            var i when i == listedIndex => string.Join(",", listedLangs),
-            var i => MegaCrit.Sts2.Core.Localization.LocManager.Languages[i - 2],
-        };
+        map["languages"] = pickedLangs.Count == 0 ? "current"
+            : pickedLangs.Count == GameLangs.Count ? "all"
+            : string.Join(",", pickedLangs);
         OutputConfig.SaveSettings(map);
     }
 
