@@ -67,13 +67,24 @@ public static class CardRenders {
         }
     }
 
+    private static readonly System.Reflection.MethodInfo UpgradeMethod = typeof(CardModel)
+        .GetMethods(System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.NonPublic)
+        .Where(m => m.Name == "UpgradeInternal")
+        .OrderBy(m => m.GetParameters().Length)
+        .First();
+    private static readonly object[] UpgradeArgs = UpgradeMethod.GetParameters()
+        .Select(p => p.HasDefaultValue ? p.DefaultValue : p.ParameterType.IsValueType ? Activator.CreateInstance(p.ParameterType) : null)
+        .ToArray();
+
+    private static void Upgrade(CardModel model) => UpgradeMethod.Invoke(model, UpgradeArgs);
+
     public static CardModel StateModel(CardModel canonical, int upgrades) {
         CardModel model = canonical.ToMutable();
         for (int i = 0; i < upgrades; i++) {
             if (model is Wither wither)
                 wither.FakeUpgrade();
             else
-                model.UpgradeInternal();
+                Upgrade(model);
         }
         return model;
     }
@@ -92,7 +103,7 @@ public static class CardRenders {
                     model.TinkerTimeType = type;
                     model.TinkerTimeRider = rider;
                     for (int i = 0; i < upgrades; i++)
-                        model.UpgradeInternal();
+                        Upgrade(model);
                     yield return (model, upgrades == 0 ? baseName : $"{baseName}_plus");
                 }
             }
