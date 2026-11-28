@@ -9,6 +9,7 @@ obj/
 Directory.Build.props
 
 workshop/content/
+dist/
 mod-uploader.log
 
 tools/vgmstream/

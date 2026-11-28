@@ -8,6 +8,22 @@
         <NoWarn>$(NoWarn);MSB3270</NoWarn>
     </PropertyGroup>
 
+    <PropertyGroup>
+        <UseRefLib Condition="'$(UseRefLib)' == '' and !Exists('$(Sts2DataDir)/sts2.dll')">true</UseRefLib>
+        <Sts2RefLibVersion Condition="'$(Sts2RefLibVersion)' == ''">*-*</Sts2RefLibVersion>
+    </PropertyGroup>
+
+    <ItemGroup Condition="'$(UseRefLib)' == 'true'">
+        <PackageReference Include="Book.StS2.RefLib" Version="$(Sts2RefLibVersion)" GeneratePathProperty="true">
+            <ExcludeAssets>all</ExcludeAssets>
+            <PrivateAssets>all</PrivateAssets>
+        </PackageReference>
+    </ItemGroup>
+
+    <PropertyGroup Condition="'$(UseRefLib)' == 'true'">
+        <Sts2DataDir>$(PkgBook_StS2_RefLib)/ref/net9.0</Sts2DataDir>
+    </PropertyGroup>
+
     <ItemGroup>
         <Reference Include="sts2">
             <HintPath>$(Sts2DataDir)/sts2.dll</HintPath>

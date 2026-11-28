@@ -191,11 +191,17 @@ notice in `third_party/sts2-exporter-LICENSE.txt`.
 
 ## Building
 
-Needs a local Slay the Spire 2 install (the csproj references `sts2.dll` straight from the
-Steam install, publicized) and a .NET 9+ SDK. No BaseLib, no `.pck`.
+Needs a .NET 9+ SDK. With the game installed, the csproj references `sts2.dll` straight from
+the Steam install, publicized. Without it (CI, for example) it compiles against the
+[Book.StS2.RefLib](https://www.nuget.org/packages/Book.StS2.RefLib) reference assemblies
+instead. No BaseLib, no `.pck`.
 
 - Build (installs into the game's mods folder): `dotnet build`
+- Package a release zip (dll + manifest): `bash tools/package.sh`
 - Stage the Workshop upload: `bash tools/workshop-pack.sh`, then see `workshop/README.md`
+
+Pushing a `v*` tag runs the package script on GitHub Actions, attaches the zip to a GitHub
+release and uploads it to NexusMods.
 
 Rebuild after game patches. If the game renamed something, the compiler points at it. The
 internal id stays `SpireExtractor`, so the mods folder, config path and namespaces keep that name.
