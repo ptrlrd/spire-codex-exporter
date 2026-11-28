@@ -1,96 +1,83 @@
-# Spire Codex Exporter
+<p align="center">
+  <a href="https://spire-codex.com">
+    <img src="https://spire-codex.com/spire-codex-white-silent-black-background.png" alt="Spire Codex" width="200" />
+  </a>
+</p>
 
-The public tool that generates every image on
-[spire-codex.com](https://spire-codex.com): a Slay the Spire 2 mod that renders the
-game's art straight out of the running engine and exports it to disk, free for
-anyone to use. Released on the Steam Workshop as "Spire Codex Exporter" (item
-3776092288; see `workshop/README.md` for the release flow). Internal id stays
-`SpireExtractor`: the mods folder, config path, and namespaces keep that name.
+# Spire Codex Exporter - Slay the Spire 2 mod
 
-What it extracts, per checkbox on the in-game screen:
+The tool that generates every image on **[spire-codex.com](https://spire-codex.com)**, free for
+anyone to use. It renders the game's art straight out of the running engine and saves it to a
+folder you pick: composited cards, posed Spine renders, assembled scenes. Part of the same
+ecosystem as the [website](https://github.com/ptrlrd/spire-codex) and the
+[Spire Codex mod](https://github.com/ptrlrd/spire-codex-mod).
 
-- **Cards**: full in-game renders (frame + art + cost + text) for every library card at
-  every upgrade level, 734x916. Plus beta art variants where they exist. Wither gets all
-  three of its looks, and Mad Science gets every type and rider combination.
-- **Characters + monsters**: rendered from the game's own Spine visuals, frozen on their
-  idle pose. Bosses are monsters, so they're included.
-  - **Skin variants**: every named Spine skin gets its own render (Byrdpip's four pet
-    colors, phobia-mode alternates, random per-encounter recolors), as flat
-    `monsters-skins/<id>_<skin>.png` and `characters-skins/<id>_<skin>.png` files.
-  - **Animation frames** (off by default, huge): every Spine animation of every creature
-    as a PNG frame sequence at 20fps under `animations/<kind>/<ID>/<anim>/`, with a
-    `manifest.json` per creature recording fps, durations and frame counts, ready to be
-    assembled into GIFs/webp elsewhere.
-- **Relics**: big icons at 200x200. The game resolves relic art official -> beta ->
-  missing placeholder; relics that have both official and beta art also get a forced
-  beta render in `relics/beta/`. Every relic's art status (plus which cards have beta
-  portraits) is recorded in `beta-art-manifest.json`. The inspect screen's rarity
-  frame renders per rarity through the game's real HSV shader into `relics/frames/`
-  (base plus common/uncommon/rare/shop/event/ancient), with the shader values
-  documented in `relics/frames/shader-values.txt`.
-- **Potions**: rendered at 64x64.
-- **Powers**: every buff/debuff. Big art at native size to `powers/<id>.png` (resolved
-  official -> beta -> missing, like relics; forced beta copies in `powers/beta/`) plus
-  the small in-combat atlas icon to `powers/icons/<id>.png`. Art status is recorded in
-  `beta-art-manifest.json`. No more running the full texture dump just for power icons.
-- **Backgrounds**: composited character-select, menu, combat, boss, and event scenes
-  rendered in-engine at 1920x1080. Layered rooms are assembled through the game's
-  `NCombatBackground` path rather than exported as disconnected textures. Output uses
-  flat names under `backgrounds/`.
-- **Misc**: odds and ends that fit no other category. The treasure room chest, once
-  per distinct chest rig in three states: closed, open, and looted (open with the
-  glow faded out, the post-pick look): `misc/treasure_chest_act1.png`, `_open.png`,
-  `_looted.png`. (The game has three chest rigs for its four acts; Underdocks
-  currently reuses act 1's chest.)
-  Plus the Sovereign Blade summon at three damage stages, staged the way the game's
-  own forge logic does it: `misc/sovereign_blade.png` (fresh), `_big.png` (60+
-  damage hilt), `_max.png` (200 damage), and matching `sovereign_blade_sword*`
-  versions with just the weapon (no particles, glow, or fire overlay). And the map's
-  boss node icons under `misc/boss_nodes/<encounter_id>_icon.png`: static ones with
-  their `_outline` sibling, Spine-animated ones (Queen, Ceremonial Beast, The
-  Insatiable) as untinted stills through the game's own map-point rig.
-- **Mock/debug stuff** (off by default): the game's joke placeholder beta art (the
-  identical stand-in images reused across many cards/relics) and debug monsters
-  (Big Dummy, the MOCK_* family). Excluded from exports unless ticked; placeholder
-  art is always flagged in `beta-art-manifest.json` either way.
-- **Full texture dump**: every standalone texture under `res://` plus every sprite
-  unpacked from the texture atlases. Slow, off by default. This covers everything else:
-  maps, icons, UI, powers, orbs, event art, compendium art. Output is a tidy `assets/`
-  tree keeping the game's own category names (`assets/map/`, `assets/ui/combat/`,
-  `assets/powers/`, ...), with atlas sprites under `assets/atlas-sprites/<atlas>/` and
-  non-image-tree textures quarantined under `assets/other/`.
+- **Cards** - full in-game renders (frame, art, cost, text) of every library card at every
+  upgrade level, 734x916. Plus beta art variants, card text in any of the game's languages, the
+  enchanted and afflicted versions of every card, and the frame template pieces. Wither gets
+  all three of its looks and Mad Science gets every type and rider combination.
+- **Characters and monsters** - rendered from the game's own Spine visuals, frozen on their idle
+  pose. Every named skin gets its own render (Byrdpip's pet colors, phobia mode alternates,
+  per-encounter recolors), and characters get their form VFX.
+- **Animation frames** - every Spine animation of every creature as a PNG frame sequence at
+  20fps, with a `manifest.json` per creature recording fps, durations and frame counts. Off by
+  default, it is huge.
+- **Relics** - big icons at 200x200, with a forced beta render where a relic has both official
+  and beta art, and the inspect screen's rarity frames rendered through the game's HSV shader.
+- **Potions** - rendered at 64x64.
+- **Powers** - every buff and debuff: the big art at native size plus the small combat icon.
+- **Backgrounds** - character select, menu, combat, boss and event scenes composited in-engine
+  at 1920x1080.
+- **Misc** - the treasure chests (closed, open, looted), the Sovereign Blade at three damage
+  stages, and the map's boss node icons.
+- **Mock/debug stuff** - the game's joke placeholder beta art and its debug monsters. Off by
+  default.
+- **Full texture dump** - every standalone texture under `res://` plus every sprite unpacked
+  from the atlases, as a tidy `assets/` tree. Slow, off by default.
 
-Rendering approach adapted from [OceanUwU/sts2-exporter](https://github.com/OceanUwU/sts2-exporter)
-(MIT, see `third_party/sts2-exporter-LICENSE.txt`).
+Which cards and relics have beta art, and which of that art is placeholder, is recorded in
+`beta-art-manifest.json` on every run.
 
-## Build and install
+## Install
 
-Needs the game installed (the csproj references `sts2.dll` straight from the Steam
-install, publicized) and a .NET 9+ SDK. From Windows or WSL:
+The easiest way is to subscribe on the **[Steam Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=3776092288)**.
+It has no dependencies and does not change gameplay.
 
-```
-dotnet build            # WSL: "/mnt/c/Program Files/dotnet/dotnet.exe" build
-```
+To install by hand instead:
 
-The build auto-installs the mod into `<game>/mods/SpireExtractor/`. No BaseLib
-dependency, no .pck. Rebuild after game patches; if the game renamed something the
-compiler will tell you exactly where.
+1. Download the latest release from the
+   [releases page](https://github.com/ptrlrd/spire-codex-extractor/releases) and extract it
+   into the game's `mods/` folder (paths below), so you end up with `mods/SpireExtractor/`.
+2. Launch the game and click **Spire Codex Exporter** on the main menu.
+
+The `mods/` folder lives inside your Slay the Spire 2 install:
+
+| OS | `mods/` folder |
+|----|----------------|
+| Windows | `C:\Program Files (x86)\Steam\steamapps\common\Slay the Spire 2\mods\` |
+| Linux | `~/.steam/steam/steamapps/common/Slay the Spire 2/mods/` |
+| macOS | `~/Library/"Application Support"/Steam/steamapps/common/"Slay the Spire 2"/SlayTheSpire2.app/Contents/MacOS/mods/`|
+
+If the `mods/` folder isn't there, create it. On macOS the game is an app bundle, so right-click
+`SlayTheSpire2.app` and choose Show Package Contents to get inside. Not sure where Steam put the
+game? Right-click it in your Steam library, choose Manage, then Browse local files.
 
 ## Use
 
-1. Launch the game, click **Spire Codex Exporter** on the main menu.
-2. (Optional) set the **Output** folder: type/paste a path or use **Browse**. **Default**
+1. Launch the game and click **Spire Codex Exporter** on the main menu.
+2. Set the **Output** folder if you want: type or paste a path, or use **Browse**. **Default**
    resets it to `<game>/extractor-out/`. The choice is remembered between launches.
-3. Tick what you want, click **Extract!**.
-4. Output lands in the chosen folder (see the layout below), with a copy of
-   `release_info.json` recording the game version.
-5. The output folder must be empty before extracting (a **Delete Folder** button is on the
-   screen), so stale files from an older game version can't linger.
+3. Tick what you want and click **Extract!**.
+4. Output lands in the chosen folder (layout below), with a copy of `release_info.json`
+   recording the game version.
+
+The output folder must be empty before extracting, so stale files from an older game version
+can't linger. There is a **Delete Folder** button on the screen for that.
 
 ## Output layout
 
 Flat, site-style: top-level categories with at most one variant subfolder (beta or
-language), matching backend/static/images/ conventions. Lowercase snake_case ids.
+language), matching the site's image folder conventions. Lowercase snake_case ids.
 
 ```
 extractor-out/
@@ -107,7 +94,8 @@ extractor-out/
 │   └── <lang>/<ench>/               complete localized matrices
 ├── afflictions-cards/<affl>/        every card x every affliction
 │   └── <lang>/<affl>/               complete localized matrices
-├── relics/  (+ beta/)
+├── relics/  (+ beta/)               frames/ holds the inspect frame per rarity
+│                                    plus shader-values.txt
 ├── potions/
 ├── powers/  (+ beta/)              big art; small combat icons in powers/icons/
 ├── characters/  monsters/           Spine idle renders, trimmed to content
@@ -115,7 +103,8 @@ extractor-out/
 ├── backgrounds/                     one flat folder: char_select_<id>,
 │                                    <room>, main_menu_bg
 ├── misc/                            treasure_chest_act<n>(_open|_looted),
-│                                    sovereign_blade(_big|_max)
+│                                    sovereign_blade(_big|_max),
+│                                    boss_nodes/<encounter>_icon
 ├── animations/<kind>/<id>/(<skin>/)<anim>/NNN.png  + manifest.json per creature
 ├── animations/cards/(<lang>/)<name>/NNN.png   full ancient-card renders, one per
 │                                    banner-flame frame (10fps loop, see manifest.json),
@@ -128,7 +117,11 @@ extractor-out/
     ├── map/ ui/ packed/ powers/ ... atlases/ atlas-sprites/<atlas>/ other/
 ```
 
-## Audio (SFX + music)
+## Tools
+
+The Python scripts under `tools/` process an export for the site.
+
+### Audio (SFX + music)
 
 Audio never goes through the mod: the game ships FMOD `.bank` files, and the GDRE
 step of the spire-codex pipeline extracts them. Pass that desktop banks folder explicitly:
@@ -151,7 +144,7 @@ python tools/compress_audio.py --quality 6 --only sfx
 Incremental (re-runs only encode new/changed files); upload `audio-ogg/` to R2, not
 `audio/`.
 
-## Webp conversion
+### Webp conversion
 
 ```
 python tools/convert_webp.py                       # extractor-out/ -> extractor-out-webp/
@@ -170,7 +163,7 @@ One looping .webp per frame folder (`animations-webp/cards/apotheosis.webp`,
 `animations-webp/monsters/vantom/idle_loop.webp`), frame rate read from the
 exporter's manifest.json (cards 10fps, creatures 20fps). Needs Pillow.
 
-## Upload to R2
+### Upload to R2
 
 ```
 python tools/upload_r2.py --dry-run
@@ -182,10 +175,33 @@ Reads `R2_ACCESS_KEY_ID` / `R2_SECRET_ACCESS_KEY` / `R2_ENDPOINT` and
 backend. Syncs into the `extracted/` prefix by default, skipping files whose size
 already matches. `--force` re-uploads everything.
 
+## Links
+
+- Website: **[spire-codex.com](https://spire-codex.com)**
+- Main project & API: **[github.com/ptrlrd/spire-codex](https://github.com/ptrlrd/spire-codex)**
+- Spire Codex mod: [github.com/ptrlrd/spire-codex-mod](https://github.com/ptrlrd/spire-codex-mod)
+- Discord: [discord.gg/uged4qFufK](https://discord.gg/uged4qFufK)
+- Support: [Patreon](https://www.patreon.com/cw/SpireCodex)
+
+## Credits
+
+The rendering approach is adapted from
+[OceanUwU/sts2-exporter](https://github.com/OceanUwU/sts2-exporter) (MIT), which keeps its own
+notice in `third_party/sts2-exporter-LICENSE.txt`.
+
+## Building
+
+Needs a local Slay the Spire 2 install (the csproj references `sts2.dll` straight from the
+Steam install, publicized) and a .NET 9+ SDK. No BaseLib, no `.pck`.
+
+- Build (installs into the game's mods folder): `dotnet build`
+- Stage the Workshop upload: `bash tools/workshop-pack.sh`, then see `workshop/README.md`
+
+Rebuild after game patches. If the game renamed something, the compiler points at it. The
+internal id stays `SpireExtractor`, so the mods folder, config path and namespaces keep that name.
+
 ## License
 
-MIT, see `LICENSE`. The rendering approach adapted from
-[OceanUwU/sts2-exporter](https://github.com/OceanUwU/sts2-exporter) keeps its own
-MIT notice in `third_party/sts2-exporter-LICENSE.txt`. The license covers this
-tool's code only: everything the tool exports is Slay the Spire 2 art and belongs
-to MegaCrit. Exports are for personal use, wikis, and community content.
+MIT, see `LICENSE`. The license covers this tool's code only: everything the tool exports is
+Slay the Spire 2 art and belongs to MegaCrit. Exports are for personal use, wikis, and
+community content.
