@@ -46,7 +46,7 @@ It has no dependencies and does not change gameplay.
 To install by hand instead:
 
 1. Download the latest release from the
-   [releases page](https://github.com/ptrlrd/spire-codex-extractor/releases) and extract it
+   [releases page](https://github.com/ptrlrd/spire-codex-exporter/releases) and extract it
    into the game's `mods/` folder (paths below), so you end up with `mods/SpireExtractor/`.
 2. Launch the game and click **Spire Codex Exporter** on the main menu.
 
