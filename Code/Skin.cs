@@ -4,7 +4,6 @@ namespace SpireExtractor;
 
 public static class Skin {
     public static readonly Color Bg = Hex("171c24");
-    public static readonly Color BgSoft = Hex("1d2430");
     public static readonly Color BgSofter = Hex("242a35");
     public static readonly Color Border = Hex("2c313c");
     public static readonly Color Text = Hex("e8e3d6");
@@ -109,7 +108,7 @@ public static class Skin {
     }
 
     public static Color Hex(string rgb) => new(
-        System.Convert.ToInt32(rgb.Substring(0, 2), 16) / 255f,
-        System.Convert.ToInt32(rgb.Substring(2, 2), 16) / 255f,
-        System.Convert.ToInt32(rgb.Substring(4, 2), 16) / 255f);
+        Convert.ToInt32(rgb.Substring(0, 2), 16) / 255f,
+        Convert.ToInt32(rgb.Substring(2, 2), 16) / 255f,
+        Convert.ToInt32(rgb.Substring(4, 2), 16) / 255f);
 }

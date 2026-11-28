@@ -1,3 +1,4 @@
+using System.Reflection;
 using Godot;
 using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.Localization;
@@ -46,7 +47,8 @@ public static class CardRenders {
                 int afterEnchants = batch.ImagesRequested;
                 if (config.Afflictions)
                     AttachmentRenders.EnqueueCards(batch, lang, false, true);
-                finished = $"[SpireExtractor] finished language {lang} (cards and flame frames {afterCards - start}, enchant {afterEnchants - afterCards}, affliction {batch.ImagesRequested - afterEnchants})";
+                finished = $"[SpireExtractor] finished language {lang} (cards and flame frames {afterCards - start}, " +
+                    $"enchant {afterEnchants - afterCards}, affliction {batch.ImagesRequested - afterEnchants})";
             });
         }
         batch.AddPhase(() => {
@@ -67,8 +69,8 @@ public static class CardRenders {
         }
     }
 
-    private static readonly System.Reflection.MethodInfo UpgradeMethod = typeof(CardModel)
-        .GetMethods(System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.NonPublic)
+    private static readonly MethodInfo UpgradeMethod = typeof(CardModel)
+        .GetMethods(BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic)
         .Where(m => m.Name == "UpgradeInternal")
         .OrderBy(m => m.GetParameters().Length)
         .First();

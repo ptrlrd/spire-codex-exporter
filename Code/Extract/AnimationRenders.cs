@@ -1,3 +1,4 @@
+using System.Text;
 using Godot;
 using MegaCrit.Sts2.Core.Bindings.MegaSpine;
 using MegaCrit.Sts2.Core.Models;
@@ -38,15 +39,20 @@ public static class AnimationRenders {
         WriteManifest(baseDir, anims, skins);
         foreach (var anim in anims) {
             if (skins.Count == 0) {
-                EnqueueSequence(batch, monster, character, $"{baseDir}/{CreatureRenders.Sanitize(anim.Name)}", anim.Name, anim.Frames, null, canvasRect, config.GlowAlpha);
+                EnqueueSequence(batch, monster, character, $"{baseDir}/{CreatureRenders.Sanitize(anim.Name)}",
+                    anim.Name, anim.Frames, null, canvasRect, config.GlowAlpha);
             } else {
                 foreach (string skin in skins)
-                    EnqueueSequence(batch, monster, character, $"{baseDir}/{CreatureRenders.Sanitize(skin)}/{CreatureRenders.Sanitize(anim.Name)}", anim.Name, anim.Frames, skin, canvasRect, config.GlowAlpha);
+                    EnqueueSequence(batch, monster, character,
+                        $"{baseDir}/{CreatureRenders.Sanitize(skin)}/{CreatureRenders.Sanitize(anim.Name)}",
+                        anim.Name, anim.Frames, skin, canvasRect, config.GlowAlpha);
             }
         }
     }
 
-    private static void EnqueueSequence(ExtractBatch batch, MonsterModel monster, CharacterModel character, string dir, string animName, int frameCount, string skinOverride, Rect2 canvasRect, bool glowAlpha) {
+    private static void EnqueueSequence(
+        ExtractBatch batch, MonsterModel monster, CharacterModel character, string dir, string animName,
+        int frameCount, string skinOverride, Rect2 canvasRect, bool glowAlpha) {
         Vector2I canvas = (Vector2I)canvasRect.Size.Ceil();
         canvas = new(Mathf.Min(canvas.X, 4096), Mathf.Min(canvas.Y, 4096));
         Vector2 origin = -canvasRect.Position;
@@ -97,14 +103,17 @@ public static class AnimationRenders {
     }
 
     internal static void WriteManifest(string baseDir, List<(string Name, float Duration, int Frames)> anims, List<string> skins) {
-        var manifest = new System.Text.StringBuilder();
+        var manifest = new StringBuilder();
         manifest.Append($"{{\n  \"fps\": {Fps},\n");
 
         manifest.Append($"  \"skins\": [{string.Join(", ", skins.Select(s => $"\"{CreatureRenders.Sanitize(s)}\""))}],\n");
         manifest.Append("  \"animations\": {\n");
         for (int i = 0; i < anims.Count; i++) {
             var (name, duration, frames) = anims[i];
-            manifest.Append($"    \"{CreatureRenders.Sanitize(name)}\": {{ \"spineName\": \"{name}\", \"duration\": {duration:F4}, \"frames\": {frames} }}{(i < anims.Count - 1 ? "," : "")}\n");
+            string comma = i < anims.Count - 1 ? "," : "";
+            manifest.Append(
+                $"    \"{CreatureRenders.Sanitize(name)}\": " +
+                $"{{ \"spineName\": \"{name}\", \"duration\": {duration:F4}, \"frames\": {frames} }}{comma}\n");
         }
         manifest.Append("  }\n}\n");
         string path = ExtractBatch.BaseDir.PathJoin(baseDir);

@@ -31,7 +31,9 @@ public static class FormVfxRenders {
             CharacterModel character = card == null ? null
                 : ModelDb.AllCharacters.FirstOrDefault(c => c.CardPool.GetType() == card.Pool?.GetType());
             if (character == null) {
-                Log.Info($"[SpireExtractor] no host character for {vfxType.Name} (card: {card?.Id.Entry ?? "not found"}, pool: {card?.Pool?.GetType().Name ?? "-"}); skipping");
+                Log.Info(
+                    $"[SpireExtractor] no host character for {vfxType.Name} " +
+                    $"(card: {card?.Id.Entry ?? "not found"}, pool: {card?.Pool?.GetType().Name ?? "-"}); skipping");
                 continue;
             }
             string scenePath = (string)vfxType

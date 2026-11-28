@@ -78,8 +78,8 @@ compiler will tell you exactly where.
 
 ## Use
 
-1. Launch the game, click **Exporter** on the main menu.
-2. (Optional) set the **Output** folder — type/paste a path or use **Browse**; **Default**
+1. Launch the game, click **Spire Codex Exporter** on the main menu.
+2. (Optional) set the **Output** folder: type/paste a path or use **Browse**. **Default**
    resets it to `<game>/extractor-out/`. The choice is remembered between launches.
 3. Tick what you want, click **Extract!**.
 4. Output lands in the chosen folder (see the layout below), with a copy of
@@ -138,7 +138,7 @@ python tools/extract_audio.py --banks /path/to/raw/banks/desktop
 python tools/extract_audio.py --banks /path/to/raw/banks/desktop --only sfx
 ```
 
-Uses the bundled `tools/vgmstream/vgmstream-cli`. Streams keep their embedded names
+Needs `vgmstream-cli` from [vgmstream.org](https://vgmstream.org) unpacked into `tools/vgmstream/`. Streams keep their embedded names
 (`sts2_sfx_VO_spectral_knight_hurt_v1_rr6.wav`).
 
 The wavs are lossless masters (~4.5GB). For the site/R2, compress them:
@@ -159,7 +159,7 @@ python tools/convert_webp.py --root /path/to/export --only card-frames --lossles
 ```
 
 Mirrors every PNG as webp (quality 90 by default; incremental re-runs skip what's
-current). Skips `animations/` — those merge into animated webps instead:
+current). Skips `animations/`, since those merge into animated webps instead:
 
 ```
 python tools/merge_animations.py                   # animations/ -> animations-webp/

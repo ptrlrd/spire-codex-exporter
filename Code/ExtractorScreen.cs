@@ -1,4 +1,6 @@
 using Godot;
+using MegaCrit.Sts2.Core.Localization;
+using MegaCrit.Sts2.Core.Logging;
 using SpireExtractor.Extract;
 
 namespace SpireExtractor;
@@ -39,9 +41,9 @@ public partial class ExtractorScreen : Control {
 
     private ExtractBatch batch;
     private ulong extractStartMs;
-    private bool closing = false;
-    private bool dragging = false;
-    private bool userMoved = false;
+    private bool closing;
+    private bool dragging;
+    private bool userMoved;
 
     public override void _Ready() {
         base._Ready();
@@ -70,7 +72,6 @@ public partial class ExtractorScreen : Control {
             Text = $"[color=#{Skin.Accent.ToHtml(false)}][b]Spire[/b][/color] [b]Codex[/b] " +
                    $"[color=#{Skin.TextMuted.ToHtml(false)}]Exporter[/color]",
         };
-
         brand.AddThemeColorOverride("default_color", Skin.Text);
         brand.AddThemeFontSizeOverride("normal_font_size", 18);
         brand.AddThemeFontSizeOverride("bold_font_size", 18);
@@ -115,12 +116,24 @@ public partial class ExtractorScreen : Control {
         selectRow.AddChild(deselectAll);
         vbox.AddChild(selectRow);
 
-        var allBoxes = new[] { cards, betaCards, enchantCards, afflictionCards, skipBaseMatrix, cardFrames, creatures, skinVariants, formVfx, animations, glowAlpha, relics, potions, powers, backgrounds, misc, mock, texDump };
+        CheckBox[] allBoxes = [
+            cards, betaCards, enchantCards, afflictionCards, skipBaseMatrix, cardFrames,
+            creatures, skinVariants, formVfx, animations, glowAlpha,
+            relics, potions, powers, backgrounds, misc, mock, texDump,
+        ];
+        HashSet<CheckBox> subBoxes = [
+            betaCards, enchantCards, afflictionCards, skipBaseMatrix, cardFrames,
+            skinVariants, formVfx, animations, glowAlpha,
+        ];
 
-        var subBoxes = new System.Collections.Generic.HashSet<CheckBox> { betaCards, enchantCards, afflictionCards, skipBaseMatrix, cardFrames, skinVariants, formVfx, animations, glowAlpha };
-
-        selectAll.Connect(Button.SignalName.Pressed, Callable.From(() => { foreach (var b in allBoxes) b.ButtonPressed = b != skipBaseMatrix; PickLangs(GameLangs); }));
-        deselectAll.Connect(Button.SignalName.Pressed, Callable.From(() => { foreach (var b in allBoxes) b.ButtonPressed = false; PickLangs([]); }));
+        selectAll.Connect(Button.SignalName.Pressed, Callable.From(() => {
+            foreach (var b in allBoxes) b.ButtonPressed = b != skipBaseMatrix;
+            PickLangs(GameLangs);
+        }));
+        deselectAll.Connect(Button.SignalName.Pressed, Callable.From(() => {
+            foreach (var b in allBoxes) b.ButtonPressed = false;
+            PickLangs([]);
+        }));
         foreach (var cb in allBoxes) {
             bool sub = subBoxes.Contains(cb);
             int iconSize = sub ? 22 : 26;
@@ -141,7 +154,6 @@ public partial class ExtractorScreen : Control {
             } else {
                 vbox.AddChild(cb);
             }
-
             if (cb == betaCards) vbox.AddChild(LangRow());
         }
 
@@ -273,15 +285,19 @@ public partial class ExtractorScreen : Control {
             if (ViewportManager.LastError == null)
                 ShowStatus($"Done! Saved {batch.ImagesSaved} images in {Elapsed()}.", Skin.Good);
             else
-                ShowStatus($"Finished with errors in {Elapsed()}, {batch.ImagesSaved} images saved. First error: {ViewportManager.LastError} (details in godot.log)", Skin.Danger);
+                ShowStatus(
+                    $"Finished with errors in {Elapsed()}, {batch.ImagesSaved} images saved. " +
+                    $"First error: {ViewportManager.LastError} (details in godot.log)", Skin.Danger);
             batch = null;
             return;
         }
         batch.SelfHealIfIdle();
         string phasesNote = batch.HasPendingPhases ? $" ({batch.PendingPhases} more passes queued: languages/texdump)" : "";
-        ShowStatus(ViewportManager.LastError == null
-            ? $"{batch.ImagesSaved}/{batch.ImagesRequested} images saved, {Elapsed()}{phasesNote}"
-            : $"{batch.ImagesSaved}/{batch.ImagesRequested} images saved, {Elapsed()}{phasesNote}. Errors! First: {ViewportManager.LastError}", ViewportManager.LastError == null ? null : Skin.Danger);
+        string progress = $"{batch.ImagesSaved}/{batch.ImagesRequested} images saved, {Elapsed()}{phasesNote}";
+        if (ViewportManager.LastError == null)
+            ShowStatus(progress);
+        else
+            ShowStatus($"{progress}. Errors! First: {ViewportManager.LastError}", Skin.Danger);
     }
 
     private string Elapsed() {
@@ -318,6 +334,7 @@ public partial class ExtractorScreen : Control {
         }
         SetBusy(true);
         ViewportManager.LastError = null;
+        var settings = OutputConfig.LoadSettings();
         extractStartMs = Time.GetTicksMsec();
         batch = new();
         batch.Run(new ExtractConfig {
@@ -328,17 +345,12 @@ public partial class ExtractorScreen : Control {
             Enchantments = enchantCards.ButtonPressed,
             Afflictions = afflictionCards.ButtonPressed,
             CardFrames = cardFrames.ButtonPressed,
-
             Creatures = creatures.ButtonPressed || skinVariants.ButtonPressed || animations.ButtonPressed,
             SkinVariants = skinVariants.ButtonPressed,
             FormVfx = formVfx.ButtonPressed,
             Animations = animations.ButtonPressed,
-            CardsFilter = OutputConfig.LoadSettings().TryGetValue("cardsFilter", out string cardsFilter)
-                ? cardsFilter.ToLowerInvariant().Split(',', System.StringSplitOptions.RemoveEmptyEntries | System.StringSplitOptions.TrimEntries)
-                : [],
-            AnimationsFilter = OutputConfig.LoadSettings().TryGetValue("animationsFilter", out string filter)
-                ? filter.ToLowerInvariant().Split(',', System.StringSplitOptions.RemoveEmptyEntries | System.StringSplitOptions.TrimEntries)
-                : [],
+            CardsFilter = SplitList(settings.GetValueOrDefault("cardsFilter")),
+            AnimationsFilter = SplitList(settings.GetValueOrDefault("animationsFilter")),
             GlowAlpha = glowAlpha.ButtonPressed,
             Relics = relics.ButtonPressed,
             Potions = potions.ButtonPressed,
@@ -355,6 +367,9 @@ public partial class ExtractorScreen : Control {
         }
     }
 
+    private static string[] SplitList(string value) =>
+        value?.ToLowerInvariant().Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries) ?? [];
+
     private void SetBusy(bool busy) {
         extractButton.Disabled = busy;
         deleteButton.Disabled = busy;
@@ -365,7 +380,7 @@ public partial class ExtractorScreen : Control {
         langMenu.Disabled = busy;
     }
 
-    private static readonly System.Collections.Generic.Dictionary<string, string> LangNames = new() {
+    private static readonly Dictionary<string, string> LangNames = new() {
         ["eng"] = "English", ["zhs"] = "Chinese (Simplified)", ["zht"] = "Chinese (Traditional)",
         ["deu"] = "German", ["esp"] = "Spanish (Latin America)", ["fra"] = "French",
         ["ind"] = "Indonesian", ["ita"] = "Italian", ["jpn"] = "Japanese", ["kor"] = "Korean",
@@ -373,7 +388,7 @@ public partial class ExtractorScreen : Control {
         ["spa"] = "Spanish (Spain)", ["tha"] = "Thai", ["tur"] = "Turkish",
     };
 
-    private static IReadOnlyList<string> GameLangs => MegaCrit.Sts2.Core.Localization.LocManager.Languages.ToArray();
+    private static IReadOnlyList<string> GameLangs => LocManager.Languages.ToArray();
 
     private void PickLangs(IEnumerable<string> langs) {
         pickedLangs.Clear();
@@ -440,9 +455,9 @@ public partial class ExtractorScreen : Control {
             if (lang == "all")
                 picked.AddRange(langs);
             else if (lang != "current")
-                foreach (string id in lang.ToLowerInvariant().Split(',', System.StringSplitOptions.RemoveEmptyEntries | System.StringSplitOptions.TrimEntries)) {
+                foreach (string id in SplitList(lang)) {
                     if (!langs.Contains(id))
-                        MegaCrit.Sts2.Core.Logging.Log.Info($"[SpireExtractor] skipping unknown language '{id}' from settings.txt (known: {string.Join(", ", langs)})");
+                        Log.Info($"[SpireExtractor] skipping unknown language '{id}' from settings.txt (known: {string.Join(", ", langs)})");
                     else if (!picked.Contains(id))
                         picked.Add(id);
                 }

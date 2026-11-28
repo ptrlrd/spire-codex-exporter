@@ -48,7 +48,9 @@ public static class CreatureRenders {
 
     private static readonly Vector2I ProvisionalCanvas = new(1024, 1024);
 
-    private static void Submit(ExtractBatch batch, ExtractConfig config, MonsterModel monster, CharacterModel character, string path, string skinOverride = null, Rect2? measuredRect = null, string poseOverride = null, bool discover = true) {
+    private static void Submit(
+        ExtractBatch batch, ExtractConfig config, MonsterModel monster, CharacterModel character, string path,
+        string skinOverride = null, Rect2? measuredRect = null, string poseOverride = null, bool discover = true) {
         Vector2I bounds;
         Vector2 origin;
         if (measuredRect is { } rect) {
@@ -111,7 +113,9 @@ public static class CreatureRenders {
         }, waitExtraFrames: 1, alphaRecover: true), trim: true);
     }
 
-    private static void MaybeResubmit(ExtractBatch batch, ExtractConfig config, MonsterModel monster, CharacterModel character, string path, string skinOverride, string poseOverride, Vector2 origin, Vector2I canvas, Rect2 contentRect) {
+    private static void MaybeResubmit(
+        ExtractBatch batch, ExtractConfig config, MonsterModel monster, CharacterModel character, string path,
+        string skinOverride, string poseOverride, Vector2 origin, Vector2I canvas, Rect2 contentRect) {
         float margin = Mathf.Max(BoundsMarginMin, 0.25f * Mathf.Max(contentRect.Size.X, contentRect.Size.Y));
         Rect2 needed = contentRect.Grow(margin);
         Rect2 mapped = new(origin + needed.Position, needed.Size);
@@ -155,7 +159,8 @@ public static class CreatureRenders {
             }
 
             foreach (string name in names)
-                Submit(batch, config, p.Monster, p.Character, $"{kind}-skins/{id.ToLowerInvariant()}_{Sanitize(name)}", skinOverride: name, poseOverride: p.PoseOverride, discover: false);
+                Submit(batch, config, p.Monster, p.Character, $"{kind}-skins/{id.ToLowerInvariant()}_{Sanitize(name)}",
+                    skinOverride: name, poseOverride: p.PoseOverride, discover: false);
         }
         pendingVariants.Clear();
     }
@@ -195,8 +200,8 @@ public static class CreatureRenders {
         string currentName = current.AsGodotObject()?.Call("get_name").AsString();
         bool composed = currentName != null && data.FindSkin(currentName) == null;
         if (composed) {
-            MegaCrit.Sts2.Core.Bindings.MegaSpine.MegaSkin combined = sprite.NewSkin("extractor-combined");
-            combined.AddSkin(new MegaCrit.Sts2.Core.Bindings.MegaSpine.MegaSkin(current));
+            MegaSkin combined = sprite.NewSkin("extractor-combined");
+            combined.AddSkin(new MegaSkin(current));
             combined.AddSkin(data.FindSkin(skinName));
             skeleton.SetSkin(combined);
         } else {

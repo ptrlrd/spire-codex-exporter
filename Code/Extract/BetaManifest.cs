@@ -1,3 +1,5 @@
+using System.Security.Cryptography;
+using System.Text;
 using Godot;
 
 namespace SpireExtractor.Extract;
@@ -46,7 +48,7 @@ public static class BetaManifest {
 
     public static List<string> FindPlaceholders(List<(string Id, string TexPath)> items) {
         var groups = new Dictionary<string, List<string>>();
-        using var md5 = System.Security.Cryptography.MD5.Create();
+        using var md5 = MD5.Create();
         foreach (var (id, path) in items) {
             if (ResourceLoader.Load<Texture2D>(path, null, ResourceLoader.CacheMode.Reuse) is not { } tex)
                 continue;
@@ -68,7 +70,7 @@ public static class BetaManifest {
         if (cardsWithBeta.Count + relicsOfficialAndBeta.Count + relicsBetaOnly.Count + relicsMissingArt.Count
             + powersOfficialAndBeta.Count + powersBetaOnly.Count + powersMissingArt.Count == 0)
             return;
-        var json = new System.Text.StringBuilder();
+        var json = new StringBuilder();
         json.Append("{\n");
         json.Append($"  \"cardsWithBetaPortrait\": {Arr(cardsWithBeta)},\n");
         json.Append($"  \"cardsBetaPlaceholderArt\": {Arr(cardsBetaPlaceholder)},\n");

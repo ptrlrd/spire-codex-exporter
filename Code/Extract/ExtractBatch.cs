@@ -1,3 +1,4 @@
+using System.Collections.Concurrent;
 using System.Threading;
 using Godot;
 using MegaCrit.Sts2.Core.Logging;
@@ -19,8 +20,10 @@ public class ExtractBatch {
     public bool HasPendingPhases => phases.Count > 0;
     public int PendingPhases => phases.Count;
 
+    private const ulong IdleLeakTimeoutMs = 60000;
     private int lastSeenSaved = -1;
     private ulong idleSinceMs;
+
     public void SelfHealIfIdle() {
         if (imagesSaved >= imagesRequested) return;
         bool idle = ViewportManager.QueueCount == 0 && !ViewportManager.AnyBusy;
@@ -29,17 +32,22 @@ public class ExtractBatch {
             idleSinceMs = Time.GetTicksMsec();
             return;
         }
-        if (Time.GetTicksMsec() - idleSinceMs < 60000) return;
+        if (Time.GetTicksMsec() - idleSinceMs < IdleLeakTimeoutMs) return;
         int leaked = imagesRequested - imagesSaved;
         var leakedPaths = new List<string>();
         foreach (var kv in outstanding)
             if (kv.Value != 0)
                 leakedPaths.Add($"{kv.Key} x{kv.Value}");
-        Log.Info($"[SpireExtractor] counter leak: {leaked} requests unaccounted for with empty queue and idle windows (busy: '{ViewportManager.BusyPaths}'). Leaked paths: {string.Join("; ", leakedPaths.Take(40))}. Reconciling so the run can finish");
+        Log.Info(
+            $"[SpireExtractor] counter leak: {leaked} requests unaccounted for with empty queue and idle windows " +
+            $"(busy: '{ViewportManager.BusyPaths}'). Leaked paths: {string.Join("; ", leakedPaths.Take(40))}. " +
+            "Reconciling so the run can finish");
         ViewportManager.LastError ??= $"{leaked} renders leaked (see godot.log)";
         Interlocked.Exchange(ref imagesRequested, imagesSaved);
     }
+
     public void AddPhase(Action phase) => phases.Enqueue(phase);
+
     public bool TryStartNextPhase() {
         if (phases.Count == 0) return false;
         phases.Dequeue().Invoke();
@@ -49,7 +57,6 @@ public class ExtractBatch {
     public void Run(ExtractConfig config) {
         KeepAwake.On();
         DirAccess.MakeDirRecursiveAbsolute(BaseDir);
-
         NGame._window.Size = new(1920, 1080);
         BetaManifest.Reset();
         CardRenders.Filter = config.CardsFilter ?? [];
@@ -69,13 +76,13 @@ public class ExtractBatch {
             SovereignBladeRenders.Enqueue(this, config);
             BossNodeRenders.Enqueue(this, config);
         }
-
         if (config.TexDump) AddPhase(() => TextureDump.Run(this));
         BetaManifest.Write();
         CopyReleaseInfo();
     }
 
-    private readonly System.Collections.Concurrent.ConcurrentDictionary<string, int> outstanding = new();
+    private readonly ConcurrentDictionary<string, int> outstanding = new();
+
     private void Track(string path, int delta) {
         if (path == null) return;
         outstanding.AddOrUpdate(path, delta, (_, v) => v + delta);
@@ -204,8 +211,6 @@ public class ExtractBatch {
         OS.ShellOpen(BaseDir);
         return true;
     }
-
-    public static bool DirExists() => DirAccess.DirExistsAbsolute(BaseDir);
 
     public static bool DirHasContent() =>
         DirAccess.DirExistsAbsolute(BaseDir) &&

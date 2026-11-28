@@ -1,13 +1,13 @@
-
 using System;
 using System.Collections.Generic;
+using System.Threading;
 using System.Threading.Tasks;
 using Godot;
 
 namespace SpireExtractor;
 
 public partial class ViewportManager : Node {
-    private static ViewportManager _inst = new();
+    private static ViewportManager instance = new();
     private const int NumViewportsAvailable = 5;
 
     public static string LastError;
@@ -21,23 +21,23 @@ public partial class ViewportManager : Node {
 
     private VP[] viewports = new VP[NumViewportsAvailable];
     private static readonly Queue<DrawRequest> drawQueue = [];
-    private int nextViewport = 0;
+    private int nextViewport;
     private bool AllViewportsBusy() => nextViewport >= NumViewportsAvailable;
 
     public static int QueueCount => drawQueue.Count;
     public static bool AnyBusy {
         get {
-            if (_inst == null) return false;
-            foreach (VP vp in _inst.viewports)
+            if (instance == null) return false;
+            foreach (VP vp in instance.viewports)
                 if (vp != null && vp.Doing) return true;
             return false;
         }
     }
     public static string BusyPaths {
         get {
-            if (_inst == null) return "";
+            if (instance == null) return "";
             var parts = new List<string>();
-            foreach (VP vp in _inst.viewports)
+            foreach (VP vp in instance.viewports)
                 if (vp != null && vp.Doing)
                     parts.Add(vp.CurrentPath ?? "?");
             return string.Join(", ", parts);
@@ -45,7 +45,7 @@ public partial class ViewportManager : Node {
     }
 
     public override void _Ready() {
-        _inst = this;
+        instance = this;
         RenderingServer.Singleton.Connect(RenderingServer.SignalName.FramePostDraw, Callable.From(() => framesDrawn++));
         for (int i = 0; i < viewports.Length; i++) {
             VP viewport = new();
@@ -55,8 +55,8 @@ public partial class ViewportManager : Node {
     }
 
     public static void AddToTree(SceneTree tree) {
-        if (_inst.IsInsideTree()) return;
-        tree.Root.AddChild(_inst);
+        if (instance.IsInsideTree()) return;
+        tree.Root.AddChild(instance);
     }
 
     public override void _Process(double delta) {
@@ -79,11 +79,21 @@ public partial class ViewportManager : Node {
 
     public static Task<Image> RequestDraw(DrawRequest request) {
         drawQueue.Enqueue(request);
-        _inst?.TakeRequest();
+        instance?.TakeRequest();
         return request.Task.Task;
     }
 
-    public readonly struct DrawRequest(Vector2I dimensions, string path = null, Action<VP.Drawer> action = null, Action<VP.Drawer> onStart = null, int waitExtraFrames = 0, int frameCount = 1, Action<VP.Drawer, int> onFrame = null, Action<Image, int> onFrameCaptured = null, bool alphaRecover = false, Func<bool> ready = null) {
+    public readonly struct DrawRequest(
+        Vector2I dimensions,
+        string path = null,
+        Action<VP.Drawer> action = null,
+        Action<VP.Drawer> onStart = null,
+        int waitExtraFrames = 0,
+        int frameCount = 1,
+        Action<VP.Drawer, int> onFrame = null,
+        Action<Image, int> onFrameCaptured = null,
+        bool alphaRecover = false,
+        Func<bool> ready = null) {
         public readonly TaskCompletionSource<Image> Task = new();
         public readonly Vector2I Dimensions = dimensions;
         public readonly string Path = path;
@@ -100,7 +110,7 @@ public partial class ViewportManager : Node {
     public partial class VP : Window {
         private Drawer drawer = new();
         private ColorRect bg = new() { Visible = false };
-        public bool Doing = false;
+        public bool Doing;
         public ulong LastProgressFrame;
         public string CurrentPath => Doing ? currentRequest.Path : null;
         private DrawRequest currentRequest;
@@ -157,7 +167,6 @@ public partial class ViewportManager : Node {
                 }
                 for (; f < request.FrameCount; f++) {
                     currentFrame = f;
-
                     while (PendingSaves >= MaxPendingSaves) {
                         await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
                         if (gen != generation) return;
@@ -178,13 +187,12 @@ public partial class ViewportManager : Node {
                         if (gen != generation) return;
                         Image black = img, white = GetTexture().GetImage();
                         img = RecoverAlpha(black, white);
-
                         black.Dispose();
                         white.Dispose();
                     }
                     LastProgressFrame = framesDrawn;
                     if (img != null)
-                        System.Threading.Interlocked.Increment(ref PendingSaves);
+                        Interlocked.Increment(ref PendingSaves);
                     if (request.OnFrameCaptured != null)
                         request.OnFrameCaptured(img, f);
                     else
@@ -193,7 +201,6 @@ public partial class ViewportManager : Node {
             } catch (Exception e) {
                 LastError ??= $"{request.Path}: {e.Message}";
                 GD.PushError($"[SpireExtractor] request '{request.Path}' failed: {e}");
-
                 if (request.OnFrameCaptured != null)
                     for (int i = f; i < request.FrameCount; i++)
                         request.OnFrameCaptured(null, i);
@@ -214,7 +221,6 @@ public partial class ViewportManager : Node {
         private static Image RecoverAlpha(Image black, Image white) {
             black.Convert(Image.Format.Rgba8);
             white.Convert(Image.Format.Rgba8);
-
             if (white.GetSize() != black.GetSize())
                 white.Resize(black.GetWidth(), black.GetHeight());
             byte[] b = black.GetData();

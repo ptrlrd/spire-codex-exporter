@@ -1,3 +1,4 @@
+using System.Text;
 using Godot;
 using MegaCrit.Sts2.Core.Models;
 using MegaCrit.Sts2.Core.Nodes.Screens.InspectScreens;
@@ -67,7 +68,7 @@ public static class RelicRenders {
     }
 
     private static void WriteShaderValues() {
-        var text = new System.Text.StringBuilder();
+        var text = new StringBuilder();
         text.Append("Relic inspect frame tints\n");
         text.Append("Shader: res://shaders/hsv.gdshader applied to the frame TextureRect; parameters h, s, v.\n");
         text.Append("Base texture: res://images/packed/inspect_relic_screen/relic_inspect_frame.png (exported as base.png, untinted).\n");
